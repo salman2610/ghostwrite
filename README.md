@@ -17,6 +17,16 @@
 [![AI](https://img.shields.io/badge/AI-Gemini_%7C_Ollama-7B2FBE?style=flat-square)]()
 [![Built by](https://img.shields.io/badge/Built_by-Pentester-BB2649?style=flat-square)]()
 
+<br/>
+
+[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-redscribe--2291.vercel.app-BB2649?style=for-the-badge&logoColor=white)](https://redscribe-2291.vercel.app/)
+
+</div>
+
+<div align="center">
+
+![](https://img.shields.io/badge/-‎-BB2649?style=flat-square) ![](https://img.shields.io/badge/-‎-CC0000?style=flat-square) ![](https://img.shields.io/badge/-‎-7B2FBE?style=flat-square) ![](https://img.shields.io/badge/-‎-3B82F6?style=flat-square) ![](https://img.shields.io/badge/-‎-22C55E?style=flat-square) ![](https://img.shields.io/badge/-‎-EAB308?style=flat-square)
+
 </div>
 
 ---
@@ -34,6 +44,8 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 ---
 
 ## ✨ Features
+
+![](https://img.shields.io/badge/-‎-BB2649?style=flat-square&labelColor=BB2649)
 
 <table>
 <tr>
@@ -85,6 +97,8 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 
 ## 🧠 AI Provider Support
 
+![](https://img.shields.io/badge/-‎-7B2FBE?style=flat-square&labelColor=7B2FBE)
+
 RedScribe uses an abstracted AI provider layer, so swapping providers is a config change, not a rewrite:
 
 | Provider | Model | Status |
@@ -96,6 +110,10 @@ RedScribe uses an abstracted AI provider layer, so swapping providers is a confi
 ---
 
 ## 🚀 Quick Start
+
+![](https://img.shields.io/badge/-‎-3B82F6?style=flat-square&labelColor=3B82F6)
+
+> Just want to look around first? The frontend is live at **[redscribe-2291.vercel.app](https://redscribe-2291.vercel.app/)** — note the backend currently runs locally, so hosted login/API calls won't resolve until deployment is finished (see Roadmap).
 
 ### Docker (Recommended)
 
@@ -134,6 +152,8 @@ npm run build && npm start
 
 ## 🏗️ Architecture
 
+![](https://img.shields.io/badge/-‎-22C55E?style=flat-square&labelColor=22C55E)
+
 ```
 ┌─────────────────────┐         ┌──────────────────────┐
 │   Next.js Frontend  │ ◄──────► │   FastAPI Backend    │
@@ -153,6 +173,8 @@ npm run build && npm start
 ---
 
 ## 🔥 Workflow Features
+
+![](https://img.shields.io/badge/-‎-EAB308?style=flat-square&labelColor=EAB308)
 
 RedScribe is designed around a real offensive security workflow — not just scan uploading. Every feature below reflects how pentesters actually work.
 
@@ -273,6 +295,8 @@ Generate an unguessable, no-login-required link to a project's report:
 
 ## 📁 Project Structure
 
+![](https://img.shields.io/badge/-‎-CC0000?style=flat-square&labelColor=CC0000)
+
 ```
 redscribe/
 ├── backend/
@@ -317,6 +341,8 @@ redscribe/
 ---
 
 ## 🗺️ Roadmap
+
+![](https://img.shields.io/badge/-‎-BB2649?style=flat-square&labelColor=BB2649)
 
 ### Core Platform
 - [x] JWT Authentication
@@ -374,6 +400,8 @@ redscribe/
 ---
 
 ## 🛠️ API Reference
+
+![](https://img.shields.io/badge/-‎-3B82F6?style=flat-square&labelColor=3B82F6)
 
 Full interactive docs at `http://localhost:8000/docs` when running locally.
 
