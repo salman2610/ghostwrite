@@ -41,6 +41,8 @@ class Project(Base):
     name = Column(String, nullable=False)
     client_name = Column(String, nullable=False)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    org_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=True)
+    visibility = Column(String, default="private")
     scope = Column(Text, nullable=True)
     methodology = Column(Text, nullable=True)
     tester_name = Column(String(255), nullable=True)
@@ -162,3 +164,52 @@ class UploadJob(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     project = relationship("Project", back_populates="upload_jobs")
+
+
+from sqlalchemy import UniqueConstraint
+
+
+class OrgRole(str, enum.Enum):
+    admin = "admin"
+    tester = "tester"
+    client_viewer = "client_viewer"
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False)
+    owner_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    members = relationship("OrgMember", back_populates="organization", cascade="all, delete-orphan")
+    invites = relationship("OrgInvite", back_populates="organization", cascade="all, delete-orphan")
+
+
+class OrgMember(Base):
+    __tablename__ = "org_members"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    org_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    role = Column(Enum(OrgRole, name="org_role"), nullable=False, default=OrgRole.tester)
+    joined_at = Column(DateTime, default=datetime.utcnow)
+
+    organization = relationship("Organization", back_populates="members")
+    user = relationship("User")
+
+    __table_args__ = (UniqueConstraint("org_id", "user_id", name="uq_org_user"),)
+
+
+class OrgInvite(Base):
+    __tablename__ = "org_invites"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    org_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    token = Column(String(64), unique=True, nullable=False)
+    role = Column(Enum(OrgRole, name="org_role"), nullable=False, default=OrgRole.tester)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    organization = relationship("Organization", back_populates="invites")

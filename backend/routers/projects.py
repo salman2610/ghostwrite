@@ -21,6 +21,8 @@ class ProjectCreate(BaseModel):
     end_date: Optional[datetime] = None
     tester_name: Optional[str] = None
     classification: Optional[str] = None
+    org_id: Optional[str] = None
+    visibility: Optional[str] = "private"
 
 class ProjectUpdate(BaseModel):
     name: Optional[str] = None

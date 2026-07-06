@@ -6,7 +6,7 @@ import os
 
 load_dotenv()
 
-from routers import auth, projects, findings, uploads, reports, templates, ai, evidence, assets, attack_chains
+from routers import auth, projects, findings, uploads, reports, templates, ai, evidence, assets, attack_chains, organizations
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -42,6 +42,7 @@ app.include_router(templates.router, prefix="/templates", tags=["Templates"])
 app.include_router(evidence.router, tags=["Evidence"])
 app.include_router(assets.router, tags=["Assets"])
 app.include_router(attack_chains.router, tags=["Attack Chains"])
+app.include_router(organizations.router, tags=["Organizations"])
 app.include_router(ai.router, prefix="/ai", tags=["AI"])
 
 @app.get("/")

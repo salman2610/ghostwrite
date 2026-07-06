@@ -425,6 +425,9 @@ export default function Dashboard() {
           <img src="/logo.png" alt="RedScribe" style={{height:"60px", objectFit:"contain"}} />
           <div className="nav-right">
             <span className="nav-user">{user?.email}</span>
+            <button className="nav-logout" style={{background:'none',border:'1px solid rgba(255,255,255,0.1)',color:'rgba(255,255,255,0.5)',marginRight:'8px'}} onClick={() => router.push('/settings/team')}>
+              ⚙ Team
+            </button>
             <button className="nav-logout" onClick={() => { localStorage.clear(); router.push('/login'); }}>
               Sign out
             </button>
