@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.24:8000';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.24:8000';
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -101,4 +101,17 @@ export const ai = {
   rewrite: (text: string, tone: string) => api.post(`/ai/rewrite?text=${encodeURIComponent(text)}&tone=${tone}`),
   improve: (text: string, field: string, context?: string) =>
     api.post('/ai/improve', { text, field, context: context || '' }),
+};
+
+export const share = {
+  // Authenticated management
+  create: (projectId: string, expiresInDays?: number) =>
+    api.post(`/projects/${projectId}/share`, { expires_in_days: expiresInDays ?? null }),
+  list: (projectId: string) => api.get(`/projects/${projectId}/shares`),
+  revoke: (shareId: string) => api.delete(`/shares/${shareId}`),
+
+  // Public helpers (no auth needed, used by the /share/[token] page)
+  publicUrl: (token: string) => `${window.location.origin}/share/${token}`,
+  pdfUrl: (token: string) => `${API_BASE}/share/${token}/pdf`,
+  docxUrl: (token: string) => `${API_BASE}/share/${token}/docx`,
 };
