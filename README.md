@@ -14,7 +14,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-BB2649?style=flat-square)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Active_Development-22C55E?style=flat-square)]()
-[![AI](https://img.shields.io/badge/AI-Ollama_%7C_Gemini_%7C_OpenAI_%7C_Anthropic-7B2FBE?style=flat-square)]()
+[![AI](https://img.shields.io/badge/AI-Gemini_%7C_Ollama-7B2FBE?style=flat-square)]()
 [![Built by](https://img.shields.io/badge/Built_by-Pentester-BB2649?style=flat-square)]()
 
 </div>
@@ -43,8 +43,7 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 - **Nmap XML** — full service/OS/script detection
 - **Burp Suite** — issues export with request/response
 - **Nessus** — vulnerability scan results
-- **Nikto, SSLScan, ffuf, Nuclei** — coming soon
-- Auto-deduplication across tools
+- Nikto, SSLScan, ffuf, Nuclei — coming soon
 
 </td>
 <td width="50%">
@@ -55,6 +54,7 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 - Attack scenario narratives
 - CVSS score & vector suggestion
 - CWE / OWASP mapping
+- Executive summary generation
 
 </td>
 </tr>
@@ -62,20 +62,19 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 <td width="50%">
 
 ### 📄 Report Export
-- Professional PDF export
+- Structured, multi-page PDF export (cover, index, risk overview, findings, confidentiality)
 - DOCX (Word) export
-- Executive summary generation
-- Risk matrix & severity heatmap
-- Custom client branding
+- Severity heatmap & risk score
+- Client-facing **share links** — no login required
 
 </td>
 <td width="50%">
 
-### 🔐 Security First
+### 🔐 Security & Collaboration
 - JWT authentication
-- Role-based access control
-- Per-user project isolation
-- Full audit trail
+- Multi-user team accounts (orgs, roles, invite links)
+- Role-based access: Admin / Tester / Client Viewer
+- Per-user & per-org project isolation
 - Self-hostable, air-gapped ready
 
 </td>
@@ -86,15 +85,13 @@ Most pentesters spend **30–40% of engagement time** writing reports. RedScribe
 
 ## 🧠 AI Provider Support
 
-RedScribe uses an abstracted AI provider layer — swap providers with one config change:
+RedScribe uses an abstracted AI provider layer, so swapping providers is a config change, not a rewrite:
 
 | Provider | Model | Status |
 |---|---|---|
-| 🦙 Ollama (Local) | llama3.2, mistral | ✅ Default — free, private, no limits |
-| 🔵 Google Gemini | gemini-2.0-flash | ✅ Free tier |
-| 🟠 Groq | llama3-70b | ✅ Fast inference |
-| 🟣 Anthropic | claude-sonnet-4-6 | ✅ Best quality |
-| 🟢 OpenAI | gpt-4o | ✅ Widely used |
+| 🔵 Google Gemini | gemini-2.0-flash | ✅ Primary |
+| 🦙 Ollama (Local) | llama3.2, mistral | ✅ Fallback — free, private, no limits |
+| 🟣 Anthropic / 🟢 OpenAI / 🟠 Groq | — | 🔜 Planned via the same provider interface |
 
 ---
 
@@ -129,8 +126,9 @@ uvicorn main:app --reload --port 8000
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run build && npm start
 ```
+> ⚠️ Use `npm run build && npm start` rather than `npm run dev` — Turbopack dev mode is significantly heavier on RAM (800MB–1.5GB vs ~200MB) and can be unstable on lower-memory machines.
 
 ---
 
@@ -148,7 +146,7 @@ npm run dev
                                             │
                     ┌───────────────────────▼──────────────────────┐
                     │              AI Provider Layer                │
-                    │   Ollama (local) │ Gemini │ Groq │ OpenAI   │
+                    │           Gemini (primary) │ Ollama            │
                     └──────────────────────────────────────────────┘
 ```
 
@@ -163,10 +161,10 @@ RedScribe is designed around a real offensive security workflow — not just sca
 Scanner-independent. Add any finding by hand with full structure:
 
 - Title, severity, CVSS score & vector
-- CWE / OWASP category
-- Affected assets
-- Description, evidence, remediation, references
-- **"AI Improve"** button beside every field — instantly elevate your writing with AI
+- CWE / OWASP category / CVE
+- Affected hosts & ports
+- Description, evidence, remediation, attack scenario
+- **AI Rewrite** buttons (Technical / Executive / Compliance / Concise) beside key fields
 
 > No tool detected it? Add it manually. RedScribe never limits you to what scanners find.
 
@@ -174,194 +172,102 @@ Scanner-independent. Add any finding by hand with full structure:
 
 ### 🔎 Finding Detail Modal
 
-Click any finding and get the full picture in one view:
-
-- Screenshots and raw evidence
-- AI-generated explanation and attack scenario
-- Remediation steps
-- References and CVEs
-- Full HTTP request/response (for web findings)
-
-This is what separates a reporting tool from a reporting **platform**.
+Click any finding and get the full picture in one view — edit inline, upload evidence, trigger AI rewrite, and delete, all without leaving the page.
 
 ---
 
 ### 📎 Evidence Upload System
 
-Attach real proof to every finding:
-
-| Supported Formats | Use Case |
-|---|---|
-| 📸 Screenshots (PNG/JPG) | Visual PoC |
-| 🎥 Videos (MP4) | Exploit walkthroughs |
-| 📄 Text files / logs | Raw output |
-| 🌐 HTTP requests/responses | Web finding evidence |
-| 💻 PoC code / scripts | Exploit delivery |
-
-Evidence lives with the finding — not in a separate folder on your desktop.
+Attach screenshots and files directly to a finding. Evidence is stored server-side and embedded automatically into the exported PDF — not left in a folder on your desktop.
 
 ---
 
 ### 👁️ Live Report Preview
 
-Split-screen report editor:
+Split-screen report editor at `/projects/[id]/preview`:
 
 ```
 ┌──────────────────────┬──────────────────────┐
-│   Findings Editor    │   Live Report Preview │
-│                      │                       │
+│   Findings List /    │   Live Report Preview │
+│   Editor Panel        │                       │
 │  [Edit findings]  ──►│  [See output live]    │
 └──────────────────────┴──────────────────────┘
 ```
 
-What you edit on the left appears formatted on the right — instantly. No more "export to see how it looks."
+What you edit appears formatted in the preview instantly — no more "export to see how it looks."
 
 ---
 
 ### 📋 Finding Templates
 
-Stop rewriting the same findings engagement after engagement.
-
-Pre-built templates include:
-
-| Template | Auto-fills |
-|---|---|
-| SQL Injection | Description, CVSS, CWE-89, remediation |
-| Cross-Site Scripting | Description, CVSS, CWE-79, remediation |
-| IDOR | Description, CVSS, CWE-639, remediation |
-| SSRF | Description, CVSS, CWE-918, remediation |
-| Weak TLS Configuration | Description, CVSS, CWE-326, remediation |
-| Default Credentials | Description, CVSS, CWE-1391, remediation |
-| Open Redirect | Description, CVSS, CWE-601, remediation |
-| *+ Custom templates* | Save your own org-specific findings |
-
-Select template → fields populate → edit what's specific → done.
+20+ pre-built templates (SQLi, XSS, CSRF, RCE, SSRF, Auth Bypass, IDOR, and more) with a searchable gallery. Select a template, fields pre-fill, edit what's specific, done.
 
 ---
 
-### 📊 Severity Heatmap & Risk Dashboard
+### 📊 Severity Heatmap & Risk Score
 
-Executives read charts before they read paragraphs.
-
-RedScribe auto-generates:
-
-- **Severity distribution chart** — Critical / High / Medium / Low / Informational
-- **Affected hosts chart** — findings per asset
-- **Finding categories** — Web, Network, Config, etc.
-- **Overall risk score** — calculated from CVSS across all findings
-
-Every visual exports directly into the PDF/DOCX report.
+Auto-generated severity distribution chart and an overall risk score calculated from CVSS across all findings, shown on the project page and carried into the exported report.
 
 ---
 
 ### 🖥️ Asset Management
 
-Pentesters think in assets, not just findings.
-
-Each asset tracks:
-
-| Field | Detail |
-|---|---|
-| Hostname / IP | Primary identifier |
-| Technologies detected | Web server, framework, OS |
-| Open ports / services | From scan imports |
-| Findings count | Total across all severities |
-| Severity breakdown | Critical → Informational |
-
-Filter findings by asset. Build asset-centric report sections. Works with both scanner imports and manual entries.
+Track hostname, IP, OS, open ports, and services per asset — populated from scan imports or entered manually.
 
 ---
 
 ### ⛓️ Attack Chain Builder
 
-Show how individual findings connect into a real attack path:
+Visually chain findings into a narrative attack path with per-step severity and notes:
 
 ```
-Weak Password Policy
-        ↓
-   Admin Panel Access
-        ↓
-   IDOR in User API
-        ↓
-Sensitive Data Exposure (PII)
+Weak Password Policy → Admin Panel Access → IDOR in User API → Sensitive Data Exposure
 ```
-
-Drag findings into a chain. Add narrative text at each step. Exports as a dedicated "Attack Scenario" section in the report. This is the feature clients actually remember.
 
 ---
 
 ### 📁 Engagement Metadata
 
-Every professional report starts with this:
-
-| Field | Example |
-|---|---|
-| Client name | Acme Corp |
-| Tester name(s) | Salmanul Faris P |
-| Engagement type | Black-box VAPT / Red Team |
-| Scope | `*.acme.com`, `10.0.0.0/24` |
-| Start / End dates | 2025-01-10 → 2025-01-17 |
-| Classification | Confidential |
-| Methodology | OWASP, PTES, NIST |
-
-Without this, a PDF is just a finding list. With it, it's a deliverable.
+Client name, tester name(s), classification, methodology, scope, and start/end dates — the details that turn a finding list into a real client deliverable.
 
 ---
 
 ### ↕️ Reorder Findings
 
-Control the narrative of your report.
-
-- Drag and drop findings into any order
-- Group by severity, asset, or category
-- Build a logical story — not just a sorted list
-- Reordering reflects immediately in the live preview
-
-Real reports aren't sorted by CVSS. They're structured for maximum impact.
+Drag-and-drop reordering (via `@dnd-kit`) so your report tells the story you want, not just a CVSS-sorted list. Order persists to the database and reflects instantly in the live preview.
 
 ---
 
 ### 🎨 AI Rewrite Modes
 
-One finding, four audiences:
-
-| Mode | Output style |
-|---|---|
-| **Technical** | Full detail for security engineers — CVEs, vectors, code |
-| **Executive** | Business risk language, no jargon |
-| **Compliance** | Mapped to ISO 27001 / PCI DSS / SOC 2 controls |
-| **Concise** | One paragraph. Clean. Fast to read. |
-
-Write once. Rewrite for whoever's reading.
+One finding, four audiences — **Technical**, **Executive**, **Compliance**, **Concise** — generated on demand for Description, Business Impact, and Remediation fields.
 
 ---
 
-### 🖍️ Screenshot Annotation
+### 👥 Team Accounts & Collaboration
 
-Annotate screenshots directly inside RedScribe before attaching to findings:
+Multi-user organizations with role-based access:
 
-- Draw arrows to highlight the vulnerable parameter
-- Add text labels
-- Highlight regions of interest
-- Blur / redact sensitive data (passwords, PII, internal IPs)
+| Role | Access |
+|---|---|
+| **Admin** | Full control — manage members, generate invites, all projects |
+| **Tester** | Create and edit findings/projects within the org |
+| **Client Viewer** | Read-only access to shared projects |
 
-No more Greenshot or Snagit just for basic annotations.
+- Token-based invite links (`/join?token=...`) with configurable expiry
+- Workspace switcher for users belonging to multiple orgs
+- Project visibility: private (owner only) or org-shared
 
 ---
 
-### 🎨 Report Themes
+### 🔗 Client-Facing Share Links
 
-Reports that look like your brand, not a template:
+Generate an unguessable, no-login-required link to a project's report:
 
-| Theme | Use case |
-|---|---|
-| **Offensive Red** | Red team engagements |
-| **Executive White** | Board-level reporting |
-| **Enterprise Blue** | Corporate deliverables |
-| **Minimal Dark** | Modern / startup clients |
-| **Custom** | Upload your logo, set your colors |
-
-Theme selection happens at export time. Switch without re-editing a single finding.
+- Clean, print-style read-only web view (`/share/[token]`)
+- One-click PDF and DOCX download straight from the shared page
+- Revocable at any time; optional expiry per link
+- Nothing to install or explain to the client — just send the link
 
 ---
 
@@ -370,34 +276,42 @@ Theme selection happens at export time. Switch without re-editing a single findi
 ```
 redscribe/
 ├── backend/
-│   ├── main.py              # FastAPI app
-│   ├── models/              # SQLAlchemy models
-│   ├── routers/             # API endpoints
-│   │   ├── auth.py          # JWT auth
-│   │   ├── projects.py      # Project CRUD
-│   │   ├── findings.py      # Findings CRUD
-│   │   ├── uploads.py       # File upload + parsing
-│   │   ├── evidence.py      # Evidence attachments
-│   │   ├── assets.py        # Asset management
-│   │   ├── templates.py     # Finding templates
-│   │   └── ai.py            # AI enrichment
-│   ├── parsers/             # Tool-specific parsers
-│   │   ├── nmap.py          # Nmap XML parser
-│   │   └── burp.py          # Burp Suite parser
-│   └── providers/           # AI provider abstraction
-│       ├── base.py          # Abstract base class
-│       ├── ollama.py        # Local Ollama
-│       ├── gemini.py        # Google Gemini
-│       └── groq.py          # Groq
+│   ├── main.py                 # FastAPI app — all routers registered here
+│   ├── models/
+│   │   ├── models.py           # SQLAlchemy models (incl. Organization, OrgMember, OrgInvite, ReportShare)
+│   │   └── database.py         # DB engine, get_db, create_tables
+│   ├── routers/
+│   │   ├── auth.py             # JWT auth
+│   │   ├── projects.py         # Project CRUD — org-aware
+│   │   ├── findings.py         # Findings CRUD + reorder
+│   │   ├── evidence.py         # Evidence upload/list/delete
+│   │   ├── templates.py        # Finding templates
+│   │   ├── uploads.py          # Nmap / Burp / Nessus parsers
+│   │   ├── reports.py          # PDF / DOCX export
+│   │   ├── ai.py                # Enrich, executive summary, rewrite, improve
+│   │   ├── assets.py            # Asset management
+│   │   ├── attack_chains.py     # Attack chain builder
+│   │   ├── organizations.py     # Org management, members, invites
+│   │   └── share.py             # Client-facing report share links
+│   ├── exporters/
+│   │   ├── pdf.py               # WeasyPrint — cover, index, risk overview, findings, confidentiality
+│   │   └── docx.py              # DOCX generator
+│   ├── providers/
+│   │   ├── base.py
+│   │   ├── gemini.py            # Primary AI provider
+│   │   └── ollama.py            # Local fallback
+│   └── seeds/
+│       └── templates.py         # 20+ pre-built vuln templates
 │
 └── frontend/
     └── app/
-        ├── login/           # Auth pages
-        ├── dashboard/       # Project list
-        ├── projects/        # Project detail + findings
-        ├── assets/          # Asset management view
-        ├── templates/       # Finding templates library
-        └── lib/api.ts       # Axios API client
+        ├── login/ register/     # Auth pages
+        ├── dashboard/            # Project list
+        ├── projects/[id]/        # Project detail + live preview
+        ├── settings/team/        # Org/team management
+        ├── join/                 # Invite acceptance page
+        ├── share/[token]/        # Public, no-login report view
+        └── lib/api.ts             # Axios API client
 ```
 
 ---
@@ -410,34 +324,41 @@ redscribe/
 - [x] Findings CRUD
 - [x] Nmap XML Parser
 - [x] Burp Suite Parser
-- [x] AI Enrichment (multi-provider)
+- [x] Nessus Parser
+- [x] AI Enrichment (Gemini + Ollama)
 - [x] Executive Summary Generation
 - [x] Project Dashboard UI
 - [x] Findings Detail UI with severity coding
 
 ### Workflow Features
-- [ ] Manual Finding Creation (title, CVSS, CWE, OWASP, assets, evidence)
-- [ ] AI Improve button per finding field
-- [ ] Finding Detail Modal with full context
-- [ ] Evidence Upload System (screenshots, video, HTTP, PoC)
-- [ ] Live Report Preview (split-screen editor)
-- [ ] Finding Templates Library (SQLi, XSS, IDOR, SSRF, TLS, etc.)
-- [ ] Engagement Metadata (client, scope, dates, classification)
-- [ ] Drag-and-drop Finding Reorder
-- [ ] Asset Management (hostname, IP, tech, severity counts)
-- [ ] Attack Chain Builder (visual kill chain)
-- [ ] AI Rewrite Modes (Technical / Executive / Compliance / Concise)
+- [x] Manual Finding Creation
+- [x] Finding Detail Modal with full context
+- [x] Evidence Upload System
+- [x] Live Report Preview (split-screen editor)
+- [x] Finding Templates Library (20+)
+- [x] Engagement Metadata
+- [x] Drag-and-drop Finding Reorder
+- [x] Asset Management
+- [x] Attack Chain Builder
+- [x] AI Rewrite Modes (Technical / Executive / Compliance / Concise)
+- [ ] AI Rewrite buttons on the *create* finding form (currently edit-modal only)
 - [ ] Screenshot Annotation (arrows, highlights, blur/redact)
 
 ### Export & Reporting
-- [ ] PDF Export
-- [ ] DOCX Export
-- [ ] Severity Heatmap & Risk Dashboard
+- [x] PDF Export (structured: cover, index, risk overview, findings, confidentiality)
+- [x] DOCX Export
+- [x] Severity Heatmap & Risk Score
+- [x] Client-facing Share Links (PDF/DOCX download, public view)
+- [ ] DOCX export parity with new PDF structure (cover/index/confidentiality)
 - [ ] Report Themes (Offensive Red, Executive White, Enterprise Blue, Minimal Dark)
 - [ ] Custom Branding (logo, colors)
 
+### Collaboration
+- [x] Multi-user Team Accounts (orgs, roles, invite links)
+- [x] Role-based Access Control (Admin / Tester / Client Viewer)
+- [ ] Project status / lifecycle (draft → active → in_review → finalized → delivered)
+
 ### Extended Parser Support
-- [ ] Nessus Parser
 - [ ] Nikto Parser
 - [ ] SSLScan Parser
 - [ ] Nuclei Parser
@@ -445,7 +366,9 @@ redscribe/
 - [ ] OpenVAS / Amass / WhatWeb
 
 ### Platform
-- [ ] Multi-tenant / Team Support
+- [ ] Public backend deployment (currently local-only)
+- [ ] Onboarding flow for first-time users
+- [ ] Global search (findings/projects by CVE, CWE, host, keyword)
 - [ ] Stripe Billing
 
 ---
@@ -455,29 +378,79 @@ redscribe/
 Full interactive docs at `http://localhost:8000/docs` when running locally.
 
 ```
-POST   /auth/login                        Login
-POST   /auth/register                     Register
-GET    /projects                          List projects
-POST   /projects                          Create project
-POST   /uploads/project/{id}/nmap         Upload Nmap XML
-POST   /uploads/project/{id}/burp         Upload Burp XML
-GET    /findings/project/{id}             List findings
-POST   /findings/project/{id}             Create manual finding
-PUT    /findings/{finding_id}             Update finding
-DELETE /findings/{finding_id}             Delete finding
-POST   /findings/{finding_id}/evidence    Attach evidence
-GET    /assets/project/{id}               List assets
-POST   /assets/project/{id}              Create asset
-GET    /templates                         List finding templates
-POST   /templates                         Create custom template
-POST   /ai/enrich/{finding_id}            AI enrich single finding
-POST   /ai/enrich-all/{project_id}        Enrich all findings
-POST   /ai/executive-summary/{id}         Generate executive summary
-POST   /ai/rewrite                        Rewrite text in chosen tone
-POST   /ai/improve-field                  AI improve single field
-POST   /reports/{project_id}/preview      Generate report preview
-POST   /reports/{project_id}/export/pdf   Export PDF
-POST   /reports/{project_id}/export/docx  Export DOCX
+Auth:
+POST   /auth/login                          Login
+POST   /auth/register                       Register
+
+Projects:
+GET    /projects/                           List owned + org-shared projects
+POST   /projects/                           Create project
+GET    /projects/{id}                       Get project
+PUT    /projects/{id}                       Update project
+DELETE /projects/{id}                       Delete project
+
+Findings:
+GET    /findings/project/{project_id}                 List findings (ordered)
+POST   /findings/project/{project_id}                 Create finding
+PUT    /findings/{id}                                  Update finding
+DELETE /findings/{id}                                  Delete finding
+POST   /findings/project/{project_id}/reorder          Reorder findings
+
+Evidence:
+GET    /evidence/findings/{finding_id}      List evidence
+POST   /evidence/findings/{finding_id}      Upload evidence
+DELETE /evidence/{id}                       Delete evidence
+
+Templates:
+GET    /templates/                          List templates
+POST   /templates/                          Create template
+DELETE /templates/{id}                      Delete template
+
+Reports:
+POST   /reports/pdf/{project_id}            Export PDF
+GET    /reports/docx/{project_id}           Export DOCX
+
+Uploads:
+POST   /uploads/nmap/{project_id}           Upload Nmap XML
+POST   /uploads/burp/{project_id}           Upload Burp XML
+POST   /uploads/nessus/{project_id}         Upload Nessus scan
+
+AI:
+POST   /ai/enrich/{finding_id}              AI enrich single finding
+POST   /ai/enrich-all/{project_id}          Enrich all findings
+POST   /ai/executive-summary/{project_id}   Generate executive summary
+POST   /ai/rewrite                          Rewrite text in chosen tone
+POST   /ai/improve                          AI improve single field
+
+Assets:
+GET    /assets/project/{project_id}         List assets
+POST   /assets/project/{project_id}         Create asset
+DELETE /assets/{id}                          Delete asset
+
+Attack Chains:
+GET    /attack-chains/project/{project_id}   List attack chains
+POST   /attack-chains/project/{project_id}   Create attack chain
+PUT    /attack-chains/{id}                    Update attack chain
+DELETE /attack-chains/{id}                    Delete attack chain
+
+Organizations & Team:
+GET    /orgs/me                              List my orgs with roles
+POST   /orgs/                                Create org
+GET    /orgs/{org_id}/members                 List members
+DELETE /orgs/{org_id}/members/{user_id}       Remove member
+PUT    /orgs/{org_id}/members/{user_id}/role  Update member role
+POST   /orgs/{org_id}/invites                  Create invite link
+GET    /orgs/{org_id}/invites                  List invites
+DELETE /orgs/invites/{token}                   Revoke invite
+POST   /orgs/invites/accept                    Accept invite
+
+Client Share Links:
+POST   /projects/{project_id}/share           Create share link
+GET    /projects/{project_id}/shares          List share links
+DELETE /shares/{share_id}                      Revoke share link
+GET    /share/{token}                          Public: view shared report (no auth)
+POST   /share/{token}/pdf                      Public: download PDF (no auth)
+GET    /share/{token}/docx                     Public: download DOCX (no auth)
 ```
 
 ---
