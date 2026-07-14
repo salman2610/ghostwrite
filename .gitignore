@@ -17,3 +17,8 @@ frontend/node_modules/
 
 # DB
 *.sqlite
+
+# local artifacts
+*.bak
+*.bak[0-9]*
+backend/uploads/

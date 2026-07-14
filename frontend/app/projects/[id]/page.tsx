@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { projects, findings, uploads, ai } from '../../lib/api';
+import { projects, findings, uploads, ai, share } from '../../lib/api';
 import FindingModal from '../../../components/FindingModal';
 import EngagementMetadata from '../../../components/EngagementMetadata';
 import TemplateGallery from '../../../components/TemplateGallery';
@@ -19,6 +19,42 @@ const SEV_COLOR: Record<string, string> = {
   low: '#3b82f6',
   info: '#6b7280',
 };
+
+// Same fallback pattern used in settings/team/page.tsx — navigator.clipboard
+// requires a secure context and silently fails on plain-HTTP LAN IPs.
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (window.isSecureContext && navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    throw new Error('insecure context');
+  } catch {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function formatShareDate(d: string | null | undefined) {
+  if (!d) return null;
+  try {
+    return new Date(d).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch {
+    return d;
+  }
+}
 
 
 function SortableFinding({ finding, onClick }: { finding: any, onClick: () => void }) {
@@ -59,6 +95,12 @@ export default function ProjectDetail() {
   const [selectedFinding, setSelectedFinding] = useState<any>(null);
   const [showNewFinding, setShowNewFinding] = useState(false);
   const [showTemplateGallery, setShowTemplateGallery] = useState(false);
+  const [showSharePanel, setShowSharePanel] = useState(false);
+  const [shareLinks, setShareLinks] = useState<any[]>([]);
+  const [loadingShares, setLoadingShares] = useState(false);
+  const [creatingShare, setCreatingShare] = useState(false);
+  const [expiresInDays, setExpiresInDays] = useState<string>('');
+  const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor));
   const [newFinding, setNewFinding] = useState({
     title: '',
@@ -195,6 +237,57 @@ export default function ProjectDetail() {
     window.location.href = `http://192.168.1.24:8000/reports/docx/${projectId}`;
   };
 
+  const loadShares = async () => {
+    setLoadingShares(true);
+    try {
+      const res = await share.list(projectId);
+      setShareLinks(res.data);
+    } catch (err) {
+      console.error('Failed to load share links');
+    } finally {
+      setLoadingShares(false);
+    }
+  };
+
+  const handleOpenSharePanel = () => {
+    setShowSharePanel(true);
+    loadShares();
+  };
+
+  const handleCreateShare = async () => {
+    setCreatingShare(true);
+    try {
+      const days = expiresInDays.trim() ? parseInt(expiresInDays, 10) : undefined;
+      await share.create(projectId, days);
+      setExpiresInDays('');
+      await loadShares();
+    } catch (err) {
+      alert('Failed to create share link');
+    } finally {
+      setCreatingShare(false);
+    }
+  };
+
+  const handleRevokeShare = async (shareId: string) => {
+    if (!confirm('Revoke this share link? Anyone with the link will lose access immediately.')) return;
+    try {
+      await share.revoke(shareId);
+      await loadShares();
+    } catch (err) {
+      alert('Failed to revoke share link');
+    }
+  };
+
+  const handleCopyShareLink = async (token: string, shareId: string) => {
+    const ok = await copyToClipboard(share.publicUrl(token));
+    if (ok) {
+      setCopiedShareId(shareId);
+      setTimeout(() => setCopiedShareId(null), 2000);
+    } else {
+      alert('Could not copy automatically — select and copy the link manually.');
+    }
+  };
+
   if (loading) return <div style={{ padding: '24px', color: '#fff' }}>Loading...</div>;
   if (!project) return <div style={{ padding: '24px', color: '#fff' }}>Project not found</div>;
 
@@ -243,6 +336,25 @@ export default function ProjectDetail() {
         .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .cancel-btn { background: none; border: 1px solid #1a1a1a; color: #666; padding: 12px; border-radius: 8px; cursor: pointer; margin-right: 12px; }
         .template-btn { background: rgba(123,47,190,0.1); color: #a855f7; border: 1px solid rgba(123,47,190,0.2); padding: 8px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-top: 16px; }
+        .share-modal { max-width: 560px; }
+        .share-create-row { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid #1a1a1a; }
+        .share-create-field { flex: 1; }
+        .share-create-btn { background: #22c55e; color: #071a0f; border: none; padding: 13px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .share-create-btn:hover { background: #16a34a; }
+        .share-create-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .share-links-title { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px; }
+        .share-link-row { display: flex; align-items: center; gap: 12px; background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+        .share-link-row.revoked { opacity: 0.45; }
+        .share-link-info { flex: 1; min-width: 0; }
+        .share-link-token { font-size: 12px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .share-link-meta { font-size: 10px; color: #666; margin-top: 4px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .share-link-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .share-icon-btn { background: none; border: 1px solid #1e1e1e; color: #888; padding: 7px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+        .share-icon-btn:hover { border-color: #333; color: #ccc; }
+        .share-icon-btn.copied { color: #22c55e; border-color: rgba(34,197,94,0.4); }
+        .share-icon-btn.danger:hover { color: #ef4444; border-color: rgba(239,68,68,0.4); }
+        .share-revoked-tag { font-size: 9px; color: #ef4444; text-transform: uppercase; letter-spacing: 1px; }
+        .share-empty { font-size: 12px; color: #555; padding: 20px 0; text-align: center; }
       `}</style>
 
       <div style={{borderBottom: '1px solid #1a1a1a', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
@@ -293,6 +405,9 @@ export default function ProjectDetail() {
             </button>
             <button className="action-btn" onClick={() => router.push(`/projects/${projectId}/preview`)} style={{background: "rgba(59,130,246,0.1)", color: "#3b82f6", border: "1px solid rgba(59,130,246,0.2)"}}>
               👁 Preview Report
+            </button>
+            <button className="action-btn" onClick={handleOpenSharePanel} style={{background: "rgba(34,197,94,0.1)", color: "#22c55e", border: "1px solid rgba(34,197,94,0.2)"}}>
+              🔗 Share
             </button>
           </div>
         </div>
@@ -479,6 +594,79 @@ export default function ProjectDetail() {
 
       {selectedFinding && <FindingModal finding={selectedFinding} onClose={() => setSelectedFinding(null)} onSave={loadData} />}
       {showTemplateGallery && <TemplateGallery onSelect={handleSelectTemplate} onClose={() => setShowTemplateGallery(false)} />}
+
+      {showSharePanel && (
+        <div className="modal-overlay" onClick={() => setShowSharePanel(false)}>
+          <div className="modal share-modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <div style={{fontSize: '10px', color: '#22c55e', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '6px'}}>// client share links</div>
+                <div className="modal-title">Share Report</div>
+              </div>
+              <button className="modal-close" onClick={() => setShowSharePanel(false)}>✕</button>
+            </div>
+
+            <div className="share-create-row">
+              <div className="share-create-field">
+                <label className="form-label">Expires in (days, optional)</label>
+                <input
+                  className="form-input"
+                  type="number"
+                  min={1}
+                  placeholder="Never expires"
+                  value={expiresInDays}
+                  onChange={e => setExpiresInDays(e.target.value)}
+                />
+              </div>
+              <button className="share-create-btn" onClick={handleCreateShare} disabled={creatingShare}>
+                {creatingShare ? 'Creating…' : '+ New Link'}
+              </button>
+            </div>
+
+            <div className="share-links-title">Active &amp; past links</div>
+
+            {loadingShares ? (
+              <p className="share-empty">Loading…</p>
+            ) : shareLinks.length === 0 ? (
+              <p className="share-empty">No share links yet. Create one above to give your client a read-only, no-login view of this report.</p>
+            ) : (
+              shareLinks.map((s: any) => {
+                const isRevoked = s.revoked;
+                const isExpired = s.expires_at && new Date(s.expires_at) < new Date();
+                const dead = isRevoked || isExpired;
+                return (
+                  <div key={s.id} className={`share-link-row ${dead ? 'revoked' : ''}`}>
+                    <div className="share-link-info">
+                      <div className="share-link-token">{share.publicUrl(s.token)}</div>
+                      <div className="share-link-meta">
+                        <span>Created {formatShareDate(s.created_at)}</span>
+                        {s.expires_at && <span>Expires {formatShareDate(s.expires_at)}</span>}
+                        {isRevoked && <span className="share-revoked-tag">Revoked</span>}
+                        {!isRevoked && isExpired && <span className="share-revoked-tag">Expired</span>}
+                      </div>
+                    </div>
+                    <div className="share-link-actions">
+                      {!dead && (
+                        <button
+                          className={`share-icon-btn ${copiedShareId === s.id ? 'copied' : ''}`}
+                          onClick={() => handleCopyShareLink(s.token, s.id)}
+                        >
+                          {copiedShareId === s.id ? '✓ Copied' : '⧉ Copy'}
+                        </button>
+                      )}
+                      {!isRevoked && (
+                        <button className="share-icon-btn danger" onClick={() => handleRevokeShare(s.id)}>
+                          Revoke
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }
