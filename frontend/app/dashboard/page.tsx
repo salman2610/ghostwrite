@@ -61,11 +61,11 @@ export default function Dashboard() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #080808; font-family: 'Syne', sans-serif; }
+        body { background: #141212; font-family: 'Inter', sans-serif; }
 
-        .app { min-height: 100vh; background: #080808; color: #fff; }
+        .app { min-height: 100vh; background: #141212; color: #F2EFE9; }
 
         /* Nav */
         .nav {
@@ -73,23 +73,13 @@ export default function Dashboard() {
           align-items: center;
           justify-content: space-between;
           padding: 20px 40px;
-          border-bottom: 1px solid #111;
+          border-bottom: 1px solid rgba(242,239,233,0.08);
           position: sticky;
           top: 0;
-          background: rgba(8,8,8,0.95);
+          background: rgba(20,18,18,0.9);
           backdrop-filter: blur(10px);
           z-index: 100;
         }
-
-        .nav-logo {
-          font-size: 20px;
-          font-weight: 800;
-          letter-spacing: -0.5px;
-          color: #fff;
-          cursor: pointer;
-        }
-
-        .nav-logo span { color: #CC0000; }
 
         .nav-right {
           display: flex;
@@ -100,24 +90,24 @@ export default function Dashboard() {
         .nav-user {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px;
-          color: #444;
+          color: rgba(242,239,233,0.4);
         }
 
         .nav-logout {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px;
-          color: #333;
+          color: rgba(242,239,233,0.5);
           background: none;
-          border: 1px solid #1a1a1a;
-          padding: 6px 14px;
-          border-radius: 6px;
+          border: 1px solid rgba(242,239,233,0.12);
+          padding: 7px 14px;
+          border-radius: 4px;
           cursor: pointer;
           transition: all 0.2s;
         }
 
         .nav-logout:hover {
-          border-color: #CC0000;
-          color: #CC0000;
+          border-color: #B23A48;
+          color: #e0a3ab;
         }
 
         /* Main */
@@ -128,58 +118,62 @@ export default function Dashboard() {
           align-items: flex-end;
           justify-content: space-between;
           margin-bottom: 48px;
+          border-bottom: 1px dashed rgba(242,239,233,0.12);
+          padding-bottom: 28px;
         }
 
         .page-label {
           font-family: 'JetBrains Mono', monospace;
-          font-size: 10px;
-          color: #CC0000;
+          font-size: 11px;
+          color: #C9A227;
           letter-spacing: 3px;
           text-transform: uppercase;
-          margin-bottom: 10px;
+          margin-bottom: 12px;
         }
 
         .page-title {
+          font-family: 'Fraunces', serif;
+          font-weight: 600;
           font-size: 42px;
-          font-weight: 800;
-          letter-spacing: -1.5px;
-          color: #fff;
+          letter-spacing: -1px;
+          color: #F2EFE9;
           line-height: 1;
         }
 
         .page-count {
           font-family: 'JetBrains Mono', monospace;
-          font-size: 12px;
-          color: #333;
-          margin-top: 8px;
+          font-size: 11.5px;
+          color: rgba(242,239,233,0.35);
+          margin-top: 10px;
         }
 
         .new-btn {
-          background: #CC0000;
-          color: #fff;
+          background: #B23A48;
+          color: #F2EFE9;
           border: none;
-          font-family: 'Syne', sans-serif;
-          font-size: 14px;
-          font-weight: 700;
-          padding: 12px 24px;
-          border-radius: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 13.5px;
+          font-weight: 600;
+          padding: 13px 24px;
+          border-radius: 4px;
           cursor: pointer;
           transition: background 0.2s;
           white-space: nowrap;
         }
 
-        .new-btn:hover { background: #aa0000; }
+        .new-btn:hover { background: #c94f5e; }
 
         /* Grid */
         .grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-          gap: 2px;
+          gap: 1px;
+          background: rgba(242,239,233,0.06);
         }
 
         .card {
-          background: #0d0d0d;
-          border: 1px solid #111;
+          background: #171514;
+          border: 1px solid rgba(242,239,233,0.08);
           padding: 28px;
           cursor: pointer;
           transition: all 0.2s;
@@ -194,15 +188,15 @@ export default function Dashboard() {
           left: 0;
           right: 0;
           height: 2px;
-          background: #CC0000;
+          background: #B23A48;
           transform: scaleX(0);
           transform-origin: left;
           transition: transform 0.3s;
         }
 
         .card:hover {
-          background: #111;
-          border-color: #1a1a1a;
+          background: #1c1a19;
+          border-color: rgba(242,239,233,0.14);
         }
 
         .card:hover::before {
@@ -217,17 +211,18 @@ export default function Dashboard() {
         }
 
         .card-name {
-          font-size: 18px;
-          font-weight: 700;
-          letter-spacing: -0.3px;
-          color: #fff;
-          line-height: 1.2;
+          font-family: 'Inter', sans-serif;
+          font-size: 17px;
+          font-weight: 600;
+          letter-spacing: -0.2px;
+          color: #F2EFE9;
+          line-height: 1.25;
         }
 
         .card-client {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px;
-          color: #444;
+          color: rgba(242,239,233,0.4);
           margin-top: 4px;
         }
 
@@ -237,17 +232,17 @@ export default function Dashboard() {
           letter-spacing: 2px;
           text-transform: uppercase;
           padding: 4px 10px;
-          border-radius: 4px;
-          background: rgba(34,197,94,0.08);
-          color: #22c55e;
-          border: 1px solid rgba(34,197,94,0.15);
+          border-radius: 3px;
+          background: rgba(127,174,143,0.1);
+          color: #7fae8f;
+          border: 1px solid rgba(127,174,143,0.25);
           white-space: nowrap;
         }
 
         .card-scope {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px;
-          color: #2a2a2a;
+          color: rgba(242,239,233,0.3);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -259,23 +254,23 @@ export default function Dashboard() {
           align-items: center;
           justify-content: space-between;
           padding-top: 16px;
-          border-top: 1px solid #111;
+          border-top: 1px solid rgba(242,239,233,0.08);
         }
 
         .card-date {
           font-family: 'JetBrains Mono', monospace;
           font-size: 10px;
-          color: #2a2a2a;
+          color: rgba(242,239,233,0.3);
         }
 
         .card-arrow {
           font-size: 16px;
-          color: #222;
+          color: rgba(242,239,233,0.25);
           transition: color 0.2s, transform 0.2s;
         }
 
         .card:hover .card-arrow {
-          color: #CC0000;
+          color: #B23A48;
           transform: translateX(4px);
         }
 
@@ -284,62 +279,65 @@ export default function Dashboard() {
           grid-column: 1 / -1;
           text-align: center;
           padding: 120px 0;
-          border: 1px dashed #1a1a1a;
+          border: 1px dashed rgba(242,239,233,0.12);
+          background: #141212;
         }
 
         .empty-icon {
-          font-size: 48px;
+          font-size: 44px;
           margin-bottom: 20px;
-          opacity: 0.3;
+          opacity: 0.25;
         }
 
         .empty-title {
-          font-size: 24px;
-          font-weight: 700;
-          color: #222;
+          font-family: 'Fraunces', serif;
+          font-size: 22px;
+          font-weight: 600;
+          color: rgba(242,239,233,0.5);
           margin-bottom: 8px;
         }
 
         .empty-sub {
           font-family: 'JetBrains Mono', monospace;
-          font-size: 12px;
-          color: #1a1a1a;
+          font-size: 11.5px;
+          color: rgba(242,239,233,0.25);
         }
 
         /* Modal */
         .modal-overlay {
           position: fixed;
           inset: 0;
-          background: rgba(0,0,0,0.8);
+          background: rgba(0,0,0,0.75);
           display: flex;
           align-items: center;
           justify-content: center;
           z-index: 200;
-          backdrop-filter: blur(4px);
+          backdrop-filter: blur(6px);
           padding: 24px;
         }
 
         .modal {
-          background: #0d0d0d;
-          border: 1px solid #1a1a1a;
-          border-radius: 12px;
+          background: #171514;
+          border: 1px solid rgba(242,239,233,0.1);
+          border-radius: 6px;
           padding: 36px;
           width: 100%;
           max-width: 480px;
         }
 
         .modal-title {
+          font-family: 'Fraunces', serif;
           font-size: 24px;
-          font-weight: 700;
-          color: #fff;
-          letter-spacing: -0.5px;
+          font-weight: 600;
+          color: #F2EFE9;
+          letter-spacing: -0.3px;
           margin-bottom: 4px;
         }
 
         .modal-sub {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px;
-          color: #333;
+          color: rgba(242,239,233,0.35);
           margin-bottom: 32px;
         }
 
@@ -349,7 +347,7 @@ export default function Dashboard() {
           display: block;
           font-family: 'JetBrains Mono', monospace;
           font-size: 10px;
-          color: #444;
+          color: rgba(242,239,233,0.4);
           letter-spacing: 2px;
           text-transform: uppercase;
           margin-bottom: 8px;
@@ -357,19 +355,19 @@ export default function Dashboard() {
 
         .field input, .field textarea {
           width: 100%;
-          background: #111;
-          border: 1px solid #1a1a1a;
-          color: #fff;
+          background: #0c0a0a;
+          border: 1px solid rgba(242,239,233,0.12);
+          color: #F2EFE9;
           font-family: 'JetBrains Mono', monospace;
           font-size: 13px;
           padding: 12px 14px;
-          border-radius: 6px;
+          border-radius: 4px;
           outline: none;
           transition: border-color 0.2s;
         }
 
-        .field input:focus, .field textarea:focus { border-color: #CC0000; }
-        .field input::placeholder, .field textarea::placeholder { color: #222; }
+        .field input:focus, .field textarea:focus { border-color: #B23A48; }
+        .field input::placeholder, .field textarea::placeholder { color: rgba(242,239,233,0.2); }
         .field textarea { height: 80px; resize: none; }
 
         .modal-btns {
@@ -381,34 +379,34 @@ export default function Dashboard() {
         .cancel-btn {
           flex: 1;
           background: none;
-          border: 1px solid #1a1a1a;
-          color: #444;
-          font-family: 'Syne', sans-serif;
-          font-size: 14px;
+          border: 1px solid rgba(242,239,233,0.12);
+          color: rgba(242,239,233,0.5);
+          font-family: 'Inter', sans-serif;
+          font-size: 13.5px;
           font-weight: 600;
           padding: 12px;
-          border-radius: 8px;
+          border-radius: 4px;
           cursor: pointer;
           transition: all 0.2s;
         }
 
-        .cancel-btn:hover { border-color: #333; color: #666; }
+        .cancel-btn:hover { border-color: rgba(242,239,233,0.25); color: rgba(242,239,233,0.8); }
 
         .create-btn {
           flex: 1;
-          background: #CC0000;
+          background: #B23A48;
           border: none;
-          color: #fff;
-          font-family: 'Syne', sans-serif;
-          font-size: 14px;
-          font-weight: 700;
+          color: #F2EFE9;
+          font-family: 'Inter', sans-serif;
+          font-size: 13.5px;
+          font-weight: 600;
           padding: 12px;
-          border-radius: 8px;
+          border-radius: 4px;
           cursor: pointer;
           transition: background 0.2s;
         }
 
-        .create-btn:hover { background: #aa0000; }
+        .create-btn:hover { background: #c94f5e; }
         .create-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .loading-state {
@@ -416,16 +414,16 @@ export default function Dashboard() {
           padding: 120px;
           font-family: 'JetBrains Mono', monospace;
           font-size: 12px;
-          color: #222;
+          color: rgba(242,239,233,0.25);
         }
       `}</style>
 
       <div className="app">
         <nav className="nav">
-          <img src="/logo.png" alt="RedScribe" style={{height:"60px", objectFit:"contain"}} />
+          <img src="/logo.png" alt="RedScribe" style={{height:"48px", objectFit:"contain", cursor:"pointer"}} onClick={() => router.push('/dashboard')} />
           <div className="nav-right">
             <span className="nav-user">{user?.email}</span>
-            <button className="nav-logout" style={{background:'none',border:'1px solid rgba(255,255,255,0.1)',color:'rgba(255,255,255,0.5)',marginRight:'8px'}} onClick={() => router.push('/settings/team')}>
+            <button className="nav-logout" onClick={() => router.push('/settings/team')}>
               ⚙ Team
             </button>
             <button className="nav-logout" onClick={() => { localStorage.clear(); router.push('/login'); }}>
@@ -474,7 +472,7 @@ export default function Dashboard() {
                       <div className="card-scope">{project.scope}</div>
                     )}
                     <div className="card-footer">
-                      <button onClick={e => handleDelete(e, project.id)} style={{background:'none', border:'1px solid #1a1a1a', color:'#444', fontSize:'11px', cursor:'pointer', fontFamily:"'JetBrains Mono', monospace", padding:'4px 10px', borderRadius:'4px'}} onMouseEnter={e => { e.currentTarget.style.borderColor='#CC0000'; e.currentTarget.style.color='#CC0000'; }} onMouseLeave={e => { e.currentTarget.style.borderColor='#1a1a1a'; e.currentTarget.style.color='#444'; }}>delete</button>
+                      <button onClick={e => handleDelete(e, project.id)} style={{background:'none', border:'1px solid rgba(242,239,233,0.12)', color:'rgba(242,239,233,0.4)', fontSize:'11px', cursor:'pointer', fontFamily:"'JetBrains Mono', monospace", padding:'4px 10px', borderRadius:'4px'}} onMouseEnter={e => { e.currentTarget.style.borderColor='#B23A48'; e.currentTarget.style.color='#e0a3ab'; }} onMouseLeave={e => { e.currentTarget.style.borderColor='rgba(242,239,233,0.12)'; e.currentTarget.style.color='rgba(242,239,233,0.4)'; }}>delete</button>
                   <span className="card-date">
                         {new Date(project.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </span>

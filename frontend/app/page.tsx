@@ -84,9 +84,21 @@ const TABS = [
 ];
 
 const EVIDENCE_BOARD = [
-  { exhibit: 'A', id: 'RS-2026-0614-F03', sev: 'critical', title: 'SQL Injection — login form', cvss: '9.8', cwe: 'CWE-89' },
-  { exhibit: 'B', id: 'RS-2026-0614-F07', sev: 'high', title: 'Broken JWT validation', cvss: '8.1', cwe: 'CWE-347' },
-  { exhibit: 'C', id: 'RS-2026-0614-F11', sev: 'medium', title: 'Reflected XSS — /search', cvss: '5.4', cwe: 'CWE-79' },
+  {
+    exhibit: 'A', id: 'RS-2026-0614-F01', sev: 'critical', title: 'SQL Injection in login form', cvss: '9.8', cwe: 'CWE-89',
+    payload: `username=' OR '1'='1' --`,
+    ai: 'The login endpoint concatenates the username parameter directly into a SQL WHERE clause. This payload short-circuits the condition, returning the first row of the users table regardless of the password supplied.',
+  },
+  {
+    exhibit: 'B', id: 'RS-2026-0614-F02', sev: 'high', title: 'Open Port: 3306/tcp (MySQL) on router.local', cvss: '9.8', cwe: '—',
+    payload: `nmap -sV router.local -p 3306 → open, mysql 5.7`,
+    ai: 'A MySQL instance is directly reachable from outside the trusted network segment. Combined with weak or default credentials, this exposes the entire database layer to external attackers.',
+  },
+  {
+    exhibit: 'C', id: 'RS-2026-0614-F03', sev: 'medium', title: 'Open Port: 22/tcp (SSH) on router.local', cvss: '6.4', cwe: '—',
+    payload: `nmap -sV router.local -p 22 → open, OpenSSH 7.4`,
+    ai: 'SSH is exposed on the router itself. If password authentication is enabled, this is a viable target for credential stuffing or brute-force attempts.',
+  },
 ];
 
 const MARQUEE_A = ['RAW SCANS', '→', 'AI ENRICHED', '→', 'CLIENT-READY', '→', 'PDF / DOCX', '→'];
@@ -97,7 +109,9 @@ export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
   const [declassified, setDeclassified] = useState(false);
+  const [todayStr, setTodayStr] = useState('');
   const [activeTab, setActiveTab] = useState('findings');
+  const [activeExhibit, setActiveExhibit] = useState<string | null>(null);
 
   const termRef = useRef<HTMLDivElement>(null);
   const fileCardRef = useRef<HTMLDivElement>(null);
@@ -120,6 +134,7 @@ export default function LandingPage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     const t = setTimeout(() => setDeclassified(true), 650);
+    setTodayStr(new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase());
     return () => {
       window.removeEventListener('scroll', onScroll);
       clearTimeout(t);
@@ -253,16 +268,22 @@ export default function LandingPage() {
     );
   }, []);
 
-  // Classification stamp punches in after the headline finishes revealing
+  // Classification stamps punch in after the headline finishes revealing
   useGSAP(() => {
     if (reducedMotion.current) {
       gsap.set('.stamp-mark', { opacity: 0.85, scale: 1, rotate: -12 });
+      gsap.set('.confidential-stamp', { opacity: 0.9, scale: 1, rotate: -7 });
       return;
     }
     gsap.fromTo(
       '.stamp-mark',
       { opacity: 0, scale: 1.6, rotate: -12 },
       { opacity: 0.85, scale: 1, rotate: -12, duration: 0.5, ease: 'power2.out', delay: 1.3 }
+    );
+    gsap.fromTo(
+      '.confidential-stamp',
+      { opacity: 0, scale: 1.6, rotate: -7 },
+      { opacity: 0.9, scale: 1, rotate: -7, duration: 0.5, ease: 'power2.out', delay: 1.5 }
     );
   }, []);
 
@@ -278,17 +299,6 @@ export default function LandingPage() {
         trigger: '.hero',
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.5,
-      },
-    });
-    gsap.to('.hero-top-row, .hero-bottom-row', {
-      opacity: 0.15,
-      y: -20,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: '60% top',
         scrub: 0.5,
       },
     });
@@ -419,6 +429,8 @@ export default function LandingPage() {
         html{scroll-behavior:smooth;}
         body{background:#141212;color:#F2EFE9;font-family:'Inter',sans-serif;overflow-x:hidden;}
         @media (hover:hover){ body, a, button{ cursor:none; } }
+        a:focus-visible, button:focus-visible{outline:2px solid #B23A48;outline-offset:3px;border-radius:2px;}
+        .board-card:focus-visible{outline:2px solid #B23A48;outline-offset:-2px;}
 
         .paper-grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);background-size:3px 3px;}
         .vign{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(178,58,72,0.06) 0%, transparent 55%);}
@@ -440,9 +452,10 @@ export default function LandingPage() {
         /* NAV — folder tabs */
         .nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:22px 64px;display:flex;align-items:center;justify-content:space-between;transition:all .4s cubic-bezier(.16,1,.3,1);}
         .nav.scrolled{background:rgba(20,18,18,0.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.06);padding:14px 64px;}
-        .nav-logo img{height:40px;cursor:pointer;}
+        .nav-logo img{height:52px;cursor:pointer;transition:height .4s cubic-bezier(.16,1,.3,1);}
+        .nav.scrolled .nav-logo img{height:38px;}
         .nav-tabs{display:flex;align-items:flex-end;gap:4px;}
-        .nav-tab{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.45);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;padding:9px 18px;background:rgba(242,239,233,0.03);border:1px solid rgba(242,239,233,0.08);border-bottom:none;border-radius:5px 5px 0 0;transition:color .25s,background .25s;}
+        .nav-tab{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.58);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;padding:9px 18px;background:rgba(242,239,233,0.03);border:1px solid rgba(242,239,233,0.08);border-bottom:none;border-radius:5px 5px 0 0;transition:color .25s,background .25s;}
         .nav-tab:hover{color:#F2EFE9;background:rgba(242,239,233,0.06);}
         .nav-right{display:flex;align-items:center;gap:22px;}
         .nav-case{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#C9A227;letter-spacing:1.5px;display:flex;align-items:center;gap:7px;}
@@ -451,13 +464,22 @@ export default function LandingPage() {
         @media (max-width:1100px){ .nav-tabs{display:none;} }
 
         /* HERO */
-        .hero{position:relative;z-index:1;min-height:100vh;padding:150px 64px 60px;display:flex;flex-direction:column;justify-content:space-between;}
-        .hero-top-row{display:flex;justify-content:space-between;align-items:flex-start;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(242,239,233,0.4);letter-spacing:2px;text-transform:uppercase;border-bottom:1px dashed rgba(242,239,233,0.15);padding-bottom:22px;}
-        .hero-top-row .case-id{color:#C9A227;display:flex;align-items:center;gap:8px;}
-        .hero-top-row .case-id::before{content:'';width:7px;height:7px;border-radius:50%;background:#C9A227;box-shadow:0 0 12px #C9A227;}
-        .hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#B23A48;margin-top:34px;}
-        .hero-title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(46px,8.4vw,132px);line-height:0.98;letter-spacing:-1.5px;margin:22px 0 40px;}
+        .hero{position:relative;z-index:1;padding:150px 64px 80px;display:flex;flex-direction:column;gap:56px;}
+        .hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#B23A48;}
+        .hero-title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(38px,6.2vw,104px);line-height:1.04;letter-spacing:-1px;margin:22px 0 40px;max-width:1100px;}
         .hero-title .accent{color:#B23A48;}
+
+        .hero-credibility{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:8px;}
+        .cred-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(242,239,233,0.4);padding-right:14px;border-right:1px solid rgba(255,255,255,0.15);}
+        .cred-item{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(242,239,233,0.65);letter-spacing:0.3px;}
+
+        .dashboard-preview{position:relative;}
+        .dash-window{background:#0c0a0a;border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.5);}
+        .dash-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#141212;border-bottom:1px solid rgba(255,255,255,0.08);}
+        .dash-dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+        .dash-url{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(242,239,233,0.35);}
+        .dash-shot{display:block;width:100%;height:auto;}
+        .dash-caption{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.3);letter-spacing:1px;text-transform:uppercase;margin-top:14px;text-align:center;}
         .hero-bottom-row{display:grid;grid-template-columns:1fr 1fr auto;gap:40px;align-items:end;border-top:1px solid rgba(255,255,255,0.1);padding-top:28px;}
         .hero-sub{font-size:15px;line-height:1.7;color:rgba(242,239,233,0.55);max-width:380px;}
         .hero-actions{display:flex;gap:14px;}
@@ -468,13 +490,23 @@ export default function LandingPage() {
         .hero-index{font-family:'JetBrains Mono',monospace;font-size:64px;font-weight:800;color:rgba(201,162,39,0.1);line-height:1;}
 
         /* Classification stamp */
-        .stamp-mark{position:absolute;top:190px;right:500px;width:132px;height:132px;border:2.5px solid #B23A48;border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);z-index:4;pointer-events:none;}
+        .stamp-mark{position:absolute;top:-28px;left:-24px;width:120px;height:120px;border:2.5px solid #B23A48;border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);z-index:6;pointer-events:none;background:#141212;}
         .stamp-mark::before{content:'';position:absolute;inset:7px;border:1px solid #B23A48;border-radius:50%;}
-        .stamp-mark-text{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11.5px;letter-spacing:2px;color:#B23A48;text-align:center;line-height:1.5;}
-        @media (max-width:1350px){ .stamp-mark{display:none;} }
+        .stamp-mark-text{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10.5px;letter-spacing:1.5px;color:#B23A48;text-align:center;line-height:1.5;}
+
+        .confidential-stamp{position:absolute;top:200px;right:280px;width:310px;transform:rotate(-7deg);z-index:4;pointer-events:none;opacity:0.92;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.35));}
+        .confidential-stamp svg{display:block;width:100%;height:auto;overflow:visible;}
+        @media (max-width:1650px){ .confidential-stamp{right:170px;width:275px;top:218px;} }
+        @media (max-width:1400px){ .confidential-stamp{right:90px;width:240px;top:232px;} }
+        @media (max-width:1250px){
+          .confidential-stamp{position:static;width:220px;margin:28px auto 8px;}
+        }
+        @media (max-width:640px){
+          .confidential-stamp{width:170px;}
+        }
 
         /* Floating file card */
-        .file-card-wrap{position:absolute;right:64px;top:200px;z-index:5;}
+        .file-card-wrap{position:absolute;right:-24px;top:-38px;z-index:5;}
         .file-card{background:#f2ede3;color:#1a1a1a;border-radius:3px;padding:30px 30px 26px;box-shadow:0 30px 80px rgba(0,0,0,0.55);position:relative;transform:rotate(1.2deg);font-family:'JetBrains Mono',monospace;width:340px;}
         .file-card::before{content:'';position:absolute;top:14px;right:14px;width:64px;height:64px;border:2px solid #B23A48;border-radius:50%;transform:rotate(-18deg);opacity:.9;}
         .file-stamp{position:absolute;top:34px;right:22px;font-size:9px;font-weight:800;color:#B23A48;letter-spacing:1.5px;transform:rotate(-18deg);width:44px;text-align:center;line-height:1.15;}
@@ -531,21 +563,59 @@ export default function LandingPage() {
         .board-threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
         .thread-path{fill:none;stroke:#B23A48;stroke-width:1;opacity:.35;}
         .board-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;z-index:1;}
-        .board-card{background:#1c1a19;border:1px solid rgba(242,239,233,0.1);border-radius:4px;padding:24px;position:relative;}
+        .board-card{background:#1c1a19;border:1px solid rgba(242,239,233,0.1);border-radius:4px;padding:24px;position:relative;font-family:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;}
+        .board-card.open{border-color:rgba(178,58,72,0.5);background:#211c1c;}
         .board-card::before{content:'';position:absolute;top:-6px;left:26px;width:12px;height:12px;border-radius:50%;background:#C9A227;box-shadow:0 2px 4px rgba(0,0,0,0.4);}
+        .board-expand-hint{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:#B23A48;}
+        .board-detail{margin-top:20px;background:#161413;border:1px solid rgba(178,58,72,0.3);border-radius:4px;padding:26px 28px;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:32px;position:relative;z-index:1;}
+        .board-detail-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(242,239,233,0.4);margin-bottom:10px;}
+        .board-detail-code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#e0a3ab;background:rgba(178,58,72,0.08);padding:10px 12px;border-radius:3px;word-break:break-all;}
+        .board-detail-tags{display:flex;gap:8px;flex-wrap:wrap;}
+        .board-detail-tags .file-tag{background:rgba(255,255,255,0.06);color:rgba(242,239,233,0.7);}
+        .board-detail-text{font-size:13.5px;line-height:1.7;color:rgba(242,239,233,0.7);}
+
+        .board-proof{margin-top:56px;border-top:1px dashed rgba(242,239,233,0.15);padding-top:36px;}
+        .board-proof-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#5C7C8A;margin-bottom:18px;}
+        .board-proof-shot{width:100%;height:auto;border-radius:5px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 30px 70px rgba(0,0,0,0.4);}
         .board-exhibit{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(242,239,233,0.35);letter-spacing:1px;margin-bottom:12px;}
         .board-sev{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:2px;margin-bottom:14px;}
         .board-sev.critical{background:rgba(178,58,72,0.15);color:#e0a3ab;}
         .board-sev.high{background:rgba(201,162,39,0.15);color:#e3cb85;}
         .board-sev.medium{background:rgba(92,124,138,0.15);color:#a9c2ca;}
         .board-title{font-size:16px;font-weight:600;margin-bottom:12px;}
-        .board-meta{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.4);display:flex;gap:12px;}
+        .board-meta{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.55);display:flex;gap:12px;}
 
         /* Tabs */
         .tab-row{display:flex;gap:2px;}
         .tab-btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;padding:14px 28px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-bottom:none;color:rgba(242,239,233,0.4);cursor:pointer;transition:all .25s;}
         .tab-btn.active{background:#f2ede3;color:#0a0a0a;border-color:#f2ede3;}
         .tab-panel{background:#f2ede3;color:#1a1a1a;padding:40px;min-height:260px;border:1px solid rgba(255,255,255,0.08);position:relative;overflow:hidden;}
+
+        .format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start;}
+        .format-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(242,239,233,0.45);margin-bottom:14px;}
+        .format-card{border-radius:5px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);height:230px;}
+
+        .format-pdf{background:#f2ede3;color:#1a1a1a;padding:22px;}
+        .format-pdf-head{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:#8a8578;margin-bottom:12px;}
+        .format-pdf-title{font-size:15px;font-weight:700;margin-bottom:12px;}
+        .format-pdf-row{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px solid #e2dbc9;}
+        .format-pdf-row span{color:#8a8578;}
+        .format-pdf-desc{font-size:11.5px;line-height:1.6;color:#4a4638;margin-top:12px;}
+
+        .format-docx{background:#1a2744;padding:0;}
+        .format-docx-head{background:#16213a;color:#e8edf5;font-size:12px;font-weight:600;padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08);}
+        .format-docx-icon{background:#2b579a;color:#fff;font-size:10px;font-weight:800;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .format-docx-body{padding:20px 18px;}
+        .format-docx-line{height:9px;background:rgba(232,237,245,0.18);border-radius:2px;margin-bottom:12px;}
+        .format-docx-badge{display:inline-block;background:rgba(178,58,72,0.25);color:#f0b4bd;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:2px;margin-bottom:12px;}
+
+        .format-share{background:#0c0a0a;border:1px solid rgba(255,255,255,0.1);}
+        .format-share-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#141212;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(242,239,233,0.4);}
+        .format-share-dot{width:8px;height:8px;border-radius:50%;background:#7fae8f;flex-shrink:0;}
+        .format-share-body{padding:26px 20px;}
+        .format-share-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#e0a3ab;background:rgba(178,58,72,0.15);padding:4px 10px;border-radius:2px;margin-bottom:14px;}
+        .format-share-title{font-size:15px;font-weight:600;margin-bottom:8px;}
+        .format-share-hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.35);}
         .tabmock-title{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;margin-bottom:16px;}
         .tabmock-row{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid #e2dbc9;max-width:460px;}
         .tabmock-row span{color:#8a8578;}
@@ -560,6 +630,50 @@ export default function LandingPage() {
         .flow-item{border-left:1px solid rgba(255,255,255,0.1);padding:0 32px;}
         .flow-item:first-child{border-left:none;padding-left:0;}
         .flow-n{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:48px;color:rgba(201,162,39,0.9);line-height:1;margin-bottom:20px;}
+
+        .pipeline{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;margin-bottom:70px;}
+        .pipeline-item-wrap{display:flex;align-items:center;}
+        .pipeline-step{width:148px;padding:22px 14px;text-align:center;}
+        .pipeline-n{font-family:'JetBrains Mono',monospace;font-size:11px;color:#C9A227;letter-spacing:1px;margin-bottom:10px;}
+        .pipeline-t{font-size:14px;font-weight:600;margin-bottom:6px;}
+        .pipeline-d{font-size:11px;color:rgba(242,239,233,0.58);line-height:1.5;}
+        .pipeline-arrow{color:#B23A48;font-size:16px;flex-shrink:0;opacity:0.6;}
+
+        .ai-explainer{border-top:1px dashed rgba(242,239,233,0.15);padding-top:40px;}
+        .ai-explainer-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#5C7C8A;text-transform:uppercase;margin-bottom:24px;}
+        .ai-explainer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 40px;}
+        .ai-explainer-item{display:flex;gap:12px;font-size:14px;color:rgba(242,239,233,0.75);line-height:1.5;}
+        .ai-explainer-item span{color:#7fae8f;flex-shrink:0;}
+
+        .compare-table{border:1px solid rgba(255,255,255,0.1);}
+        .compare-row{display:grid;grid-template-columns:1fr 1fr;}
+        .compare-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.08);}
+        .compare-head{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(242,239,233,0.4);background:rgba(255,255,255,0.02);}
+        .compare-head div{padding:16px 28px;}
+        .compare-old, .compare-new{padding:20px 28px;font-size:14px;}
+        .compare-old{color:rgba(242,239,233,0.55);border-right:1px solid rgba(255,255,255,0.08);}
+        .compare-new{color:#F2EFE9;position:relative;}
+        .compare-new::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:#B23A48;}
+
+        .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;}
+        .team-shot-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(242,239,233,0.5);margin-bottom:14px;}
+
+        .invite-mock{background:#0c0a0a;border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,0.4);}
+        .invite-mock-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:20px;}
+        .invite-mock-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(242,239,233,0.35);font-weight:400;}
+        .invite-mock-controls{display:flex;gap:10px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;}
+        .invite-mock-field{display:flex;flex-direction:column;gap:6px;}
+        .invite-mock-field span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(242,239,233,0.35);}
+        .invite-mock-select{background:#141212;border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:9px 14px;font-size:12.5px;min-width:90px;}
+        .invite-mock-btn{background:#B23A48;color:#F2EFE9;font-size:12px;font-weight:700;padding:11px 16px;border-radius:4px;white-space:nowrap;}
+        .invite-mock-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;}
+        .invite-mock-role{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;padding:4px 9px;border-radius:3px;flex-shrink:0;}
+        .invite-mock-role.tester{background:rgba(124,58,237,0.15);color:#c4a8f5;}
+        .invite-mock-role.viewer{background:rgba(92,124,138,0.18);color:#a9c2ca;}
+        .invite-mock-token{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:rgba(242,239,233,0.5);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:180px;}
+        .invite-mock-status{font-family:'JetBrains Mono',monospace;font-size:10.5px;flex-shrink:0;}
+        .invite-mock-status.ok{color:#7fae8f;}
+        .invite-mock-status.expired{color:rgba(242,239,233,0.35);}
         .flow-t{font-size:20px;font-weight:700;margin-bottom:12px;}
         .flow-d{font-size:13.5px;color:rgba(242,239,233,0.5);line-height:1.7;}
 
@@ -568,7 +682,7 @@ export default function LandingPage() {
         .stat{padding:36px 24px 0 0;border-right:1px solid rgba(255,255,255,0.1);}
         .stat:last-child{border-right:none;}
         .stat-v{font-weight:900;font-size:38px;color:#B23A48;letter-spacing:-1px;}
-        .stat-l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(242,239,233,0.4);margin-top:8px;}
+        .stat-l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(242,239,233,0.55);margin-top:8px;}
 
         /* CTA */
         .cta{position:relative;z-index:1;text-align:center;padding:150px 24px;border-top:1px solid rgba(255,255,255,0.1);}
@@ -576,29 +690,50 @@ export default function LandingPage() {
         .cta-h{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(32px,5.6vw,72px);letter-spacing:-1.5px;line-height:1;margin-bottom:24px;}
         .cta-sub{font-size:14px;color:rgba(242,239,233,0.5);margin-bottom:40px;font-family:'JetBrains Mono',monospace;}
 
-        .footer{position:relative;z-index:1;padding:40px 64px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;gap:16px;}
-        .footer img{height:30px;cursor:pointer;}
+        .footer{position:relative;z-index:1;padding:0 64px 40px;display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,0.08);}
+        .footer-sig-logo{display:block;align-self:flex-start;height:clamp(70px,14vw,200px);width:auto;margin:50px 0 30px;cursor:pointer;opacity:0.5;filter:grayscale(0.3);transition:opacity .3s ease;}
+        .footer-sig-logo:hover{opacity:0.75;}
+        .footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:24px;border-top:1px dashed rgba(242,239,233,0.1);}
+        .footer-logo-small{height:26px;cursor:pointer;}
         .footer-t{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(242,239,233,0.35);}
 
         .demo-ov{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;}
         .demo-modal{background:#f2ede3;color:#1a1a1a;width:100%;max-width:640px;max-height:82vh;overflow-y:auto;border-radius:6px;box-shadow:0 40px 100px rgba(0,0,0,0.6);}
         .demo-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;background:#e6dfcd;border-bottom:1px solid #d8d1c0;}
-        .demo-dot{width:11px;height:11px;border-radius:50%;}
+        .demo-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
         .demo-url{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b6656;}
         .demo-body{padding:30px;}
+        .demo-open-tab{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#B23A48;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+        .demo-open-tab:hover{text-decoration:underline;}
+        .demo-modal-pdf{max-width:900px;max-height:88vh;display:flex;flex-direction:column;}
+        .demo-pdf-frame{width:100%;height:78vh;border:none;display:block;background:#e6dfcd;}
 
         @media (max-width:1100px){
-          .file-card-wrap{position:static;margin:50px auto 0;}
+          .file-card-wrap{position:static;margin:20px auto 0;width:fit-content;}
+          .stamp-mark{display:none;}
           .hero{padding-bottom:0;}
           .hero-bottom-row{grid-template-columns:1fr;gap:24px;}
           .hero-index{display:none;}
+          .dash-shot{width:100%;}
           .split-grid{grid-template-columns:1fr;}
           .split-pane.raw{border-right:none;border-bottom:1px solid rgba(255,255,255,0.1);}
           .flow-row{grid-template-columns:1fr;gap:30px;}
           .flow-item{border-left:none;padding-left:0;border-top:1px solid rgba(255,255,255,0.1);padding-top:24px;}
           .flow-item:first-child{border-top:none;padding-top:0;}
+          .pipeline{flex-direction:column;align-items:stretch;}
+          .pipeline-item-wrap{flex-direction:column;align-items:stretch;}
+          .pipeline-step{width:auto;text-align:left;padding:16px 0;}
+          .pipeline-arrow{display:none;}
+          .ai-explainer-grid{grid-template-columns:1fr;}
+          .compare-row{grid-template-columns:1fr;}
+          .team-grid{grid-template-columns:1fr;}
+          .format-grid{grid-template-columns:1fr;}
+          .footer-sig-logo{height:20vw;margin:36px 0 20px;}
+          .footer{padding:0 20px 30px;}
+          .compare-old{border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);}
           .stats-row{grid-template-columns:repeat(2,1fr);}
           .board-cards{grid-template-columns:1fr;}
+          .board-detail{grid-template-columns:1fr;}
           .tab-row{flex-wrap:wrap;}
           .nav{padding:16px 20px;}
           .hero{padding:120px 20px 40px;}
@@ -634,23 +769,88 @@ export default function LandingPage() {
       </nav>
 
       <section className="hero">
-        <div className="hero-top-row">
-          <div className="case-id">Case File // RS-2026-0614</div>
-          <div>Pentest Reporting, Reinvented</div>
-        </div>
-
-        <div className="stamp-mark">
-          <div className="stamp-mark-text">CLASSIFIED<br/>NO. 0614</div>
-        </div>
-
         <div>
           <div className="hero-eyebrow">// penetration test reporting, declassified</div>
           <h1 className="hero-title" ref={heroTitleRef}>
-            <span className="word-mask"><span className="word-inner">Raw</span></span>{' '}
-            <span className="word-mask"><span className="word-inner">scans.</span></span><br/>
-            <span className="accent"><span className="word-mask"><span className="word-inner">Client-ready</span></span></span><br/>
-            <span className="word-mask"><span className="word-inner">reports.</span></span>
+            <span className="word-mask"><span className="word-inner">Turn raw scans</span></span><br/>
+            <span className="accent"><span className="word-mask"><span className="word-inner">into client-ready reports</span></span></span><br/>
+            <span className="word-mask"><span className="word-inner">in minutes.</span></span>
           </h1>
+          <div className="hero-credibility" data-reveal data-delay="0.15">
+            <span className="cred-label">Supports</span>
+            {['Burp Suite', 'Nmap', 'Nessus', 'OWASP ZAP', 'Nuclei', 'Metasploit'].map(t => (
+              <span key={t} className="cred-item">✓ {t}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="confidential-stamp">
+          <svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="stampBorderGrunge" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="3" seed="7" result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <filter id="stampTextGrunge" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n2" />
+                <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 8 -4" result="speck" />
+                <feComposite in="SourceGraphic" in2="speck" operator="out" />
+              </filter>
+            </defs>
+            <g filter="url(#stampBorderGrunge)">
+              <rect x="6" y="6" width="308" height="178" fill="none" stroke="#B23A48" strokeWidth="5" />
+              <rect x="15" y="15" width="290" height="160" fill="none" stroke="#B23A48" strokeWidth="1.5" />
+            </g>
+            <g filter="url(#stampTextGrunge)" fill="#B23A48" fontFamily="'JetBrains Mono', monospace" fontWeight="800" textAnchor="middle">
+              <text x="160" y="80" fontSize="30" letterSpacing="1.5">CONFIDENTIAL</text>
+              <text x="160" y="118" fontSize="24" letterSpacing="5">REPORT</text>
+              <text x="160" y="150" fontSize="12" letterSpacing="3">{todayStr}</text>
+              <line x1="60" y1="130" x2="260" y2="130" stroke="#B23A48" strokeWidth="1" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="dashboard-preview" data-reveal data-delay="0.2">
+          <div className="stamp-mark">
+            <div className="stamp-mark-text">CLASSIFIED<br/>NO. 0614</div>
+          </div>
+
+          <div className="dash-window">
+            <div className="dash-bar">
+              <span className="dash-dot" style={{ background: '#B23A48' }} />
+              <span className="dash-dot" style={{ background: '#C9A227' }} />
+              <span className="dash-dot" style={{ background: '#5C7C8A' }} />
+              <span className="dash-url">app.redscribe.dev/projects/application-pentest</span>
+            </div>
+            <img className="dash-shot" src="/screenshots/dashboard-preview.png" alt="RedScribe project dashboard — engagement details, AI enrich, export and share actions" />
+          </div>
+          <div className="dash-caption">Live preview — your actual case dashboard</div>
+
+          <div className="file-card-wrap">
+            <div className="file-card tilt-card" data-cursor-hover ref={fileCardRef}>
+              <div className="file-stamp">DECLASS-<br/>IFIED</div>
+              <div className="file-head"><span>Finding 03</span><span>Critical</span></div>
+              <div className="file-title">SQL Injection — Login Form</div>
+              <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '92%' }} />
+              <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0 }}>
+                The username parameter accepts unsanitized input,
+              </div>
+              <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '78%', transitionDelay: '.08s' }} />
+              <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0, transitionDelay: '.08s' }}>
+                allowing an attacker to bypass authentication
+              </div>
+              <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '55%', transitionDelay: '.16s' }} />
+              <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0, transitionDelay: '.16s' }}>
+                entirely via the login form.
+              </div>
+              <div className="file-foot">
+                <span className="file-tag">CVSS 9.8</span>
+                <span className="file-tag">CWE-89</span>
+                <span className="file-tag">AI-Enriched</span>
+              </div>
+              <div className="file-badge">Ready to ship</div>
+            </div>
+          </div>
         </div>
 
         <div className="hero-bottom-row">
@@ -663,32 +863,6 @@ export default function LandingPage() {
             <button className="btn-ghost" data-magnetic data-cursor-hover onClick={() => setShowDemo(true)}>View Sample</button>
           </div>
           <div className="hero-index" data-reveal data-delay="0.2">F01</div>
-        </div>
-
-        <div className="file-card-wrap" data-reveal data-delay="0.2">
-          <div className="file-card tilt-card" data-cursor-hover ref={fileCardRef}>
-            <div className="file-stamp">DECLASS-<br/>IFIED</div>
-            <div className="file-head"><span>Finding 03</span><span>Critical</span></div>
-            <div className="file-title">SQL Injection — Login Form</div>
-            <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '92%' }} />
-            <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0 }}>
-              The username parameter accepts unsanitized input,
-            </div>
-            <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '78%', transitionDelay: '.08s' }} />
-            <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0, transitionDelay: '.08s' }}>
-              allowing an attacker to bypass authentication
-            </div>
-            <div className={`redact-line ${declassified ? 'on' : ''}`} style={{ width: declassified ? '100%' : '55%', transitionDelay: '.16s' }} />
-            <div className={`file-line ${declassified ? 'on' : ''}`} style={{ height: declassified ? '18px' : 0, transitionDelay: '.16s' }}>
-              entirely via the login form.
-            </div>
-            <div className="file-foot">
-              <span className="file-tag">CVSS 9.8</span>
-              <span className="file-tag">CWE-89</span>
-              <span className="file-tag">AI-Enriched</span>
-            </div>
-            <div className="file-badge">Ready to ship</div>
-          </div>
         </div>
       </section>
 
@@ -747,14 +921,45 @@ export default function LandingPage() {
           </svg>
           <div className="board-cards">
             {EVIDENCE_BOARD.map((f) => (
-              <div key={f.id} className="board-card tilt-card" data-cursor-hover>
+              <button
+                key={f.id}
+                className={`board-card tilt-card ${activeExhibit === f.id ? 'open' : ''}`}
+                data-cursor-hover
+                onClick={() => setActiveExhibit(activeExhibit === f.id ? null : f.id)}
+                aria-expanded={activeExhibit === f.id}
+              >
                 <div className="board-exhibit">EXHIBIT {f.exhibit} · {f.id}</div>
                 <div className={`board-sev ${f.sev}`}>{f.sev}</div>
                 <div className="board-title">{f.title}</div>
                 <div className="board-meta"><span>CVSS {f.cvss}</span><span>{f.cwe}</span></div>
-              </div>
+                <div className="board-expand-hint">{activeExhibit === f.id ? '− Hide detail' : '+ View detail'}</div>
+              </button>
             ))}
           </div>
+          {EVIDENCE_BOARD.filter(f => f.id === activeExhibit).map(f => (
+            <div key={f.id} className="board-detail" data-cursor-hover>
+              <div className="board-detail-col">
+                <div className="board-detail-label">Payload</div>
+                <div className="board-detail-code">{f.payload}</div>
+              </div>
+              <div className="board-detail-col">
+                <div className="board-detail-label">CVSS / CWE</div>
+                <div className="board-detail-tags">
+                  <span className="file-tag">CVSS {f.cvss}</span>
+                  <span className="file-tag">{f.cwe}</span>
+                </div>
+              </div>
+              <div className="board-detail-col board-detail-ai">
+                <div className="board-detail-label">AI Explanation</div>
+                <div className="board-detail-text">{f.ai}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="board-proof" data-reveal data-delay="0.3">
+          <div className="board-proof-label">// this is the actual findings list, not a mockup</div>
+          <img className="board-proof-shot" src="/screenshots/findings-list.png" alt="Real RedScribe findings list showing severity tags, CWE, and CVSS scores" />
         </div>
       </section>
 
@@ -782,25 +987,178 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="sec">
+        <div className="sec-head">
+          <div>
+            <div className="sec-num" data-reveal>03.1 — One Finding, Every Format</div>
+            <h2 className="sec-h" data-reveal data-delay="0.1">Same finding. Same data. Wherever it needs to live.</h2>
+          </div>
+        </div>
+        <div className="format-grid" data-reveal data-delay="0.15">
+          <div className="format-col">
+            <div className="format-label">PDF Export</div>
+            <div className="format-card format-pdf">
+              <div className="format-pdf-head">EXHIBIT A · RS-2026-0614-F03</div>
+              <div className="format-pdf-title">SQL Injection — Login Form</div>
+              <div className="format-pdf-row"><span>Severity</span><b style={{ color: '#B23A48' }}>Critical · 9.8</b></div>
+              <div className="format-pdf-row"><span>CWE</span><b>CWE-89</b></div>
+              <div className="format-pdf-desc">The login form's username parameter accepts unsanitized input, allowing full authentication bypass.</div>
+            </div>
+          </div>
+          <div className="format-col">
+            <div className="format-label">DOCX Export</div>
+            <div className="format-card format-docx">
+              <div className="format-docx-head"><span className="format-docx-icon">W</span>SQL Injection — Login Form.docx</div>
+              <div className="format-docx-body">
+                <div className="format-docx-line" style={{ width: '88%' }} />
+                <div className="format-docx-line" style={{ width: '64%' }} />
+                <div className="format-docx-badge">Critical</div>
+                <div className="format-docx-line" style={{ width: '95%' }} />
+                <div className="format-docx-line" style={{ width: '72%' }} />
+              </div>
+            </div>
+          </div>
+          <div className="format-col">
+            <div className="format-label">Share Link</div>
+            <div className="format-card format-share">
+              <div className="format-share-bar">
+                <span className="format-share-dot" />
+                <span>redscribe.app/share/8f2a...</span>
+              </div>
+              <div className="format-share-body">
+                <div className="format-share-badge">Critical</div>
+                <div className="format-share-title">SQL Injection — Login Form</div>
+                <div className="format-share-hint">Read-only · No login required</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="sec" id="workflow">
         <div className="sec-head">
           <div>
             <div className="sec-num" data-reveal>04 — The Workflow</div>
-            <h2 className="sec-h" data-reveal data-delay="0.1">Three steps. No formatting required.</h2>
+            <h2 className="sec-h" data-reveal data-delay="0.1">Seven steps, none of them yours to format.</h2>
           </div>
         </div>
-        <div className="flow-row">
+        <div className="pipeline" data-reveal data-delay="0.15">
           {[
-            ['01', 'Upload', 'Drop your Nmap, Burp Suite, or Nessus export. Parsed and deduplicated instantly.'],
-            ['02', 'Enrich', 'AI writes the business impact, remediation, and attack scenario for every finding.'],
-            ['03', 'Export', 'Generate a structured PDF or DOCX, or send a client a read-only share link.'],
-          ].map(([n, t, d], i) => (
-            <div key={n} className="flow-item" data-reveal data-delay={`${i * 0.1}`}>
-              <div className="flow-n">{n}</div>
-              <div className="flow-t">{t}</div>
-              <div className="flow-d">{d}</div>
+            ['Upload XML', 'Nmap, Burp, Nessus exports'],
+            ['AI Deduplicates', 'Merges overlapping findings'],
+            ['AI Writes', 'Impact, remediation, attack path'],
+            ['Evidence Attached', 'Screenshots, requests, video'],
+            ['PDF', 'Cover, summary, findings, signoff'],
+            ['DOCX', 'Same structure, editable'],
+            ['Share Link', 'Read-only client view'],
+          ].map(([t, d], i, arr) => (
+            <div key={t} className="pipeline-item-wrap">
+              <div className="pipeline-step">
+                <div className="pipeline-n">{String(i + 1).padStart(2, '0')}</div>
+                <div className="pipeline-t">{t}</div>
+                <div className="pipeline-d">{d}</div>
+              </div>
+              {i < arr.length - 1 && <div className="pipeline-arrow">→</div>}
             </div>
           ))}
+        </div>
+
+        <div className="ai-explainer" data-reveal data-delay="0.25">
+          <div className="ai-explainer-label">// what "AI-Enriched" actually means</div>
+          <div className="ai-explainer-grid">
+            {[
+              'Writes the business-impact narrative for each finding',
+              'Drafts a remediation recommendation specific to the stack',
+              'Calculates CVSS severity from the raw scan signature',
+              'Deduplicates overlapping findings across tools',
+              'Generates a plausible multi-step attack chain',
+              'Produces the executive summary from all findings combined',
+            ].map(item => (
+              <div key={item} className="ai-explainer-item"><span>✓</span>{item}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec perforation">
+        <div className="sec-head">
+          <div>
+            <div className="sec-num" data-reveal>04.1 — Why Not Just Word?</div>
+            <h2 className="sec-h" data-reveal data-delay="0.1">The traditional way was never built for this.</h2>
+          </div>
+        </div>
+        <div className="compare-table" data-reveal data-delay="0.15">
+          <div className="compare-row compare-head">
+            <div>Traditional Reporting</div>
+            <div>RedScribe</div>
+          </div>
+          {[
+            ['Manual copy/paste between tools', 'Automated ingestion from scan output'],
+            ['Hours per report', 'Minutes per report'],
+            ['Word templates, reformatted each time', 'Structured, consistent report every time'],
+            ['Evidence in a separate folder', 'Evidence linked to the finding'],
+            ['Formatting drifts between testers', 'One consistent output, every tester'],
+          ].map(([a, b]) => (
+            <div key={a} className="compare-row">
+              <div className="compare-old">{a}</div>
+              <div className="compare-new">{b}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec" id="team">
+        <div className="sec-head">
+          <div>
+            <div className="sec-num" data-reveal>04.2 — Team &amp; Access Control</div>
+            <h2 className="sec-h" data-reveal data-delay="0.1">Bring your team into the case file, not just yourself.</h2>
+          </div>
+        </div>
+        <div className="team-grid">
+          <div data-reveal data-delay="0.15">
+            <div className="team-shot-label">Workspace members</div>
+            <div className="dash-window">
+              <div className="dash-bar">
+                <span className="dash-dot" style={{ background: '#B23A48' }} />
+                <span className="dash-dot" style={{ background: '#C9A227' }} />
+                <span className="dash-dot" style={{ background: '#5C7C8A' }} />
+                <span className="dash-url">app.redscribe.dev/settings/workspace</span>
+              </div>
+              <img className="dash-shot" src="/screenshots/workspace-members.png" alt="RedScribe workspace members list with role assignment" />
+            </div>
+          </div>
+
+          <div data-reveal data-delay="0.25">
+            <div className="team-shot-label">Invite links</div>
+            {/* TODO(Salman): swap this coded mockup for the real invite-links screenshot once re-sent */}
+            <div className="invite-mock">
+              <div className="invite-mock-head">
+                <span>Invite Links</span>
+                <span className="invite-mock-count">2 generated</span>
+              </div>
+              <div className="invite-mock-controls">
+                <div className="invite-mock-field">
+                  <span>Role</span>
+                  <div className="invite-mock-select">Tester</div>
+                </div>
+                <div className="invite-mock-field">
+                  <span>Expires in</span>
+                  <div className="invite-mock-select">7 days</div>
+                </div>
+                <div className="invite-mock-btn">+ Generate Invite Link</div>
+              </div>
+              <div className="invite-mock-row">
+                <span className="invite-mock-role tester">TESTER</span>
+                <span className="invite-mock-token">/join?token=sC9gpFcVqLB_6d3jZLjKjzAxaJ20h-rj</span>
+                <span className="invite-mock-status ok">Expires 13/07/2026 · Used</span>
+              </div>
+              <div className="invite-mock-row">
+                <span className="invite-mock-role viewer">CLIENT VIEWER</span>
+                <span className="invite-mock-token">/join?token=R17TVVXs4d6CIGvGsnefQyCYMQpQI3n1</span>
+                <span className="invite-mock-status expired">Expires 07/07/2026 · Expired</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -838,38 +1196,39 @@ export default function LandingPage() {
       </div>
 
       <footer className="footer">
-        <img src="/logo.png" alt="RedScribe" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
-        <div className="footer-t">AI-Powered Pentest Reporting</div>
-        <div className="footer-t">
-          © 2026 RedScribe · Developed by{' '}
-          <a href="https://salman2610.github.io/" target="_blank" rel="noopener noreferrer" style={{ color: '#B23A48', textDecoration: 'none' }}>Salmanul Faris</a>
-          {' · '}
-          <a href="https://www.linkedin.com/in/p-salmanul-faris-68b733249/" target="_blank" rel="noopener noreferrer" style={{ color: '#B23A48', textDecoration: 'none' }}>LinkedIn</a>
+        <img
+          src="/logo.png"
+          alt="RedScribe"
+          className="footer-sig-logo"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        />
+        <div className="footer-bottom">
+          <img src="/logo.png" alt="RedScribe" className="footer-logo-small" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+          <div className="footer-t">AI-Powered Pentest Reporting</div>
+          <div className="footer-t">
+            © 2026 RedScribe · Developed by{' '}
+            <a href="https://salman2610.github.io/" target="_blank" rel="noopener noreferrer" style={{ color: '#B23A48', textDecoration: 'none' }}>Salmanul Faris</a>
+            {' · '}
+            <a href="https://www.linkedin.com/in/p-salmanul-faris-68b733249/" target="_blank" rel="noopener noreferrer" style={{ color: '#B23A48', textDecoration: 'none' }}>LinkedIn</a>
+          </div>
         </div>
       </footer>
 
       {showDemo && (
         <div className="demo-ov" onClick={() => setShowDemo(false)}>
-          <div className="demo-modal" onClick={e => e.stopPropagation()}>
+          <div className="demo-modal demo-modal-pdf" onClick={e => e.stopPropagation()}>
             <div className="demo-bar">
               <div className="demo-dot" style={{ background: '#B23A48' }} onClick={() => setShowDemo(false)} />
               <div className="demo-dot" style={{ background: '#C9A227' }} />
               <div className="demo-dot" style={{ background: '#7fae8f' }} />
-              <div className="demo-url">redscribe.app/share/acme-corp-vapt-2026</div>
+              <div className="demo-url">sample_report.pdf</div>
+              <a className="demo-open-tab" href="/sample_report.pdf" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
             </div>
-            <div className="demo-body">
-              <div className="clean-cover">Acme Corp — VAPT 2026</div>
-              <div className="clean-client">Confidential · E-Commerce Platform · June 2026</div>
-              <div className="clean-stats">
-                <div className="clean-stat"><b>8</b><span>Total</span></div>
-                <div className="clean-stat"><b style={{ color: '#B23A48' }}>2</b><span>Critical</span></div>
-                <div className="clean-stat"><b style={{ color: '#b8860b' }}>2</b><span>High</span></div>
-                <div className="clean-stat"><b style={{ color: '#5C7C8A' }}>3</b><span>Medium</span></div>
-              </div>
-              {['SQL Injection — Login Form', 'Remote Code Execution', 'Broken JWT Authentication', 'SSRF via Payment Webhook', 'Reflected XSS — Search'].map(t => (
-                <div key={t} className="clean-finding"><b>{t}</b></div>
-              ))}
-            </div>
+            <iframe
+              className="demo-pdf-frame"
+              src="/sample_report.pdf"
+              title="RedScribe sample report"
+            />
           </div>
         </div>
       )}
