@@ -1,28 +1,59 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+@theme {
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #0a0a0a;
+  color: #f3efe6;
+}
 
 body {
-  background: #080808;
-  color: #fff;
-  font-family: 'Inter', sans-serif;
+  background: #0a0a0a;
+  color: #f3efe6;
+  font-family: var(--font-sans), "Inter", sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle grid - CSS only, no GPU */
-body::before {
-  content: '';
+/* Subtle film grain overlay for editorial print texture */
+.rs-grain::after {
+  content: "";
   position: fixed;
   inset: 0;
-  background-image: 
-    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
-  background-size: 48px 48px;
   pointer-events: none;
-  z-index: 0;
+  z-index: 60;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Glass cards - NO blur, just transparency */
+/* Editorial serif & mono helpers */
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Warm cream paper texture */
+.paper-sheet {
+  background: linear-gradient(180deg, #f5f1e8 0%, #ebe5d8 100%);
+  color: #161513;
+  box-shadow:
+    0 30px 70px -15px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Preserved internal app styles */
 .stat-card, .finding-card {
   background: rgba(255,255,255,0.03) !important;
   border: 1px solid rgba(255,255,255,0.07) !important;
@@ -34,43 +65,42 @@ body::before {
   border-color: rgba(204,0,0,0.2) !important;
 }
 
-/* Nav - single blur only */
-nav, .nav {
-  background: rgba(6,6,6,0.85) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+/* Nav */
+.rs-dark-nav {
+  background: rgba(10, 10, 10, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-/* Inputs */
-input, textarea, select {
-  background: rgba(255,255,255,0.04) !important;
-  border: 1px solid rgba(255,255,255,0.08) !important;
-  color: #fff !important;
+/* Inputs for internal app */
+.rs-app-input, input:not(.rs-paper-input), textarea, select {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #fff;
 }
 
-input:focus, textarea:focus, select:focus {
-  border-color: rgba(204,0,0,0.5) !important;
-  outline: none !important;
+input:not(.rs-paper-input):focus, textarea:focus, select:focus {
+  border-color: rgba(217, 35, 46, 0.55);
+  outline: none;
 }
 
-/* Modal overlay - single blur */
+/* Modal overlay */
 .modal-overlay, .fm-overlay {
   background: rgba(0,0,0,0.75) !important;
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
-/* Modal content - no blur */
 .modal, .fm-modal {
   background: rgba(10,10,10,0.97) !important;
   border: 1px solid rgba(255,255,255,0.08) !important;
 }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(204,0,0,0.3); border-radius: 2px; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: rgba(217, 35, 46, 0.35); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(217, 35, 46, 0.6); }
 
 /* Selection */
-::selection { background: rgba(204,0,0,0.3); color: #fff; }
+::selection { background: rgba(217, 35, 46, 0.32); color: #f3efe6; }
