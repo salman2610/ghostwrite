@@ -557,14 +557,14 @@ export function ReportBook3D() {
       const vw = vh * cam.aspect;
       const pt = cam.aspect < 0.95;
 
-      // Bigger Hero book + crisp open spread size
-      const sH = pt ? Math.min(1.15, (vw * 0.65) / W) : Math.min(1.28, (vh * 0.66) / H);
-      const sS = pt ? (vw * 0.9) / (2 * W) : Math.min(0.95, (vw * 0.24) / W);
+      // Bigger Hero book on desktop; compact top-stage book on mobile portrait
+      const sH = pt ? Math.min(0.7, (vw * 0.54) / W) : Math.min(1.28, (vh * 0.66) / H);
+      const sS = pt ? (vw * 0.84) / (2 * W) : Math.min(0.95, (vw * 0.24) / W);
       const sd = pt ? 0 : vw / 2 - W * sS - 0.35;
 
       XS = [0, sd, -sd, sd, -sd, -sd];
       SS = [sH, sS, sS, sS, sS, sS * 0.86];
-      YS = pt ? [0.6, 0.9, 0.9, 0.9, 0.9, 1.1] : [0.05, 0, 0, 0, 0, 0.68];
+      YS = pt ? [1.38, 1.38, 1.38, 1.38, 1.38, 1.38] : [0.05, 0, 0, 0, 0, 0.68];
     };
 
     const target = () => {

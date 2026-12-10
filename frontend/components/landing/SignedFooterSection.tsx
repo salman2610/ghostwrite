@@ -21,7 +21,7 @@ export function SignedFooterSection({
   return (
     <section
       id="signed"
-      className="relative z-10 flex min-h-screen w-full flex-col justify-between border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
+      className="relative z-10 flex min-h-screen w-full flex-col justify-between overflow-x-hidden border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
     >
       {/* Top Full-Bleed Brand + Hairline */}
       <div className="flex w-full items-center justify-between border-b border-[#141413]/12 px-6 py-5 md:px-12 lg:px-16">

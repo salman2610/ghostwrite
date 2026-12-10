@@ -95,10 +95,10 @@ export function HeroSection({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#dfdad0] via-[#eae4da]/85 to-transparent"
       />
 
-      {/* Diagonal Crimson Architectural Ribbon behind the 3D Report */}
+      {/* Diagonal Crimson Architectural Ribbon behind the 3D Report (desktop full, mobile top stage only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-[52%] top-0 z-0 h-[84%] w-[150px] -translate-x-1/2 skew-x-[-18deg] bg-gradient-to-b from-[#981219] via-[#b81d24] to-[#7a0e13] md:w-[205px]"
+        className="pointer-events-none absolute left-[52%] top-0 z-0 h-[44vh] w-[120px] -translate-x-1/2 skew-x-[-18deg] bg-gradient-to-b from-[#981219] via-[#b81d24] to-[#7a0e13] lg:h-[84%] lg:w-[205px]"
       />
 
       {/* Creative Bright Crimson Aura + Bold Thick Mechanical Gear behind the Center 3D PDF */}
@@ -172,7 +172,7 @@ export function HeroSection({
       </div>
 
       {/* Main 3-Column Full-Bleed Architectural Hero */}
-      <div className="relative z-10 mx-auto my-auto grid w-full grid-cols-1 items-center gap-8 px-6 pb-8 pt-[36vh] md:px-12 lg:grid-cols-12 lg:gap-6 lg:px-16 lg:py-8">
+      <div className="relative z-10 mx-auto my-auto grid w-full grid-cols-1 items-center gap-6 bg-gradient-to-b from-transparent via-[#f2ede4]/90 to-[#f2ede4] px-6 pb-8 pt-[42vh] md:px-12 lg:grid-cols-12 lg:gap-6 lg:bg-none lg:px-16 lg:py-8">
         {/* Left Column */}
         <div className="lg:col-span-4">
           <motion.div

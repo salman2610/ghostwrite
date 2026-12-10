@@ -20,7 +20,7 @@ export function FormatsSection({ onOpenSample }: FormatsSectionProps) {
   return (
     <section
       id="formats"
-      className="relative z-10 flex min-h-screen w-full flex-col justify-between border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
+      className="relative z-10 flex min-h-screen w-full flex-col justify-between overflow-x-hidden border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
     >
       {/* Top Full-Bleed Eyebrow Bar */}
       <div className="flex w-full items-center gap-5 border-b border-[#141413]/12 px-6 py-5 md:px-12 lg:px-16">

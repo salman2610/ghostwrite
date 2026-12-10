@@ -98,7 +98,7 @@ export function EnrichmentSection() {
     <section
       id="enrichment"
       ref={sectionRef}
-      className="relative z-10 flex min-h-screen w-full flex-col justify-between border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
+      className="relative z-10 flex min-h-screen w-full flex-col justify-between overflow-x-hidden border-t border-[#141413]/12 bg-[#f2ede4] text-[#141413]"
     >
       {/* Top Full-Bleed Eyebrow Bar */}
       <div className="flex w-full items-center gap-5 border-b border-[#141413]/12 px-6 py-5 md:px-12 lg:px-16">
@@ -109,7 +109,7 @@ export function EnrichmentSection() {
       </div>
 
       {/* Right-aligned content; Left side open for the traveling 3D book */}
-      <div className="grid w-full flex-1 grid-cols-1 items-center px-6 pb-12 pt-[36vh] md:px-12 lg:grid-cols-12 lg:px-16 lg:py-12">
+      <div className="grid w-full flex-1 grid-cols-1 items-center bg-gradient-to-b from-transparent via-[#f2ede4]/92 to-[#f2ede4] px-6 pb-12 pt-[42vh] md:px-12 lg:grid-cols-12 lg:bg-none lg:px-16 lg:py-12">
         <div className="lg:col-span-6 lg:col-start-7">
           <h2 className="enrich-reveal font-editorial text-[clamp(3.2rem,5.6vw,5.4rem)] leading-[0.92] tracking-[-0.025em] text-[#141413]">
             SQL Injection

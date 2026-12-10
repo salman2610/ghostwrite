@@ -129,7 +129,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="rs-grain relative min-h-screen bg-[#f2ede4] text-[#141413] md:cursor-none">
+    <div className="rs-grain relative min-h-screen w-full overflow-x-hidden bg-[#f2ede4] text-[#141413] md:cursor-none">
       <Preloader onComplete={() => setPreloaded(true)} />
       <ReportBook3D />
       <CustomCursor />
