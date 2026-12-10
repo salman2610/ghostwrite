@@ -40,28 +40,9 @@ export function FormatsSection({ onOpenSample }: FormatsSectionProps) {
           className="lg:col-span-6 lg:col-start-7"
         >
           <h2 className="font-editorial text-[clamp(3.1rem,5.8vw,5.4rem)] leading-[0.95] tracking-[-0.025em] text-[#141413]">
-            <span className="block overflow-hidden">
-              <motion.span
-                className="block"
-                initial={{ y: '100%' }}
-                whileInView={{ y: '0%' }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              >
-                Same finding.
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden">
-              <motion.span
-                className="block"
-                initial={{ y: '100%' }}
-                whileInView={{ y: '0%' }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <em className="italic text-[#b81d24]">Wherever</em> it needs to live.
-              </motion.span>
-            </span>
+            Same finding.
+            <br />
+            <em className="italic text-[#b81d24]">Wherever</em> it needs to live.
           </h2>
           <p className="mt-6 max-w-[460px] font-code text-[13.5px] leading-[1.8] text-[#45423d]">
             One source of truth, exported as a branded PDF, an editable Word

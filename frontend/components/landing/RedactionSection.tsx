@@ -31,29 +31,10 @@ export function RedactionSection() {
           <div className="mb-4 font-code text-[11px] font-medium tracking-[0.16em] text-[#57534b] uppercase">
             DECLASSIFY SCAN OUTPUT
           </div>
-          <h2 className="font-editorial text-[clamp(3.3rem,6.2vw,6rem)] leading-[0.92] tracking-[-0.025em] text-[#141413]">
-            <span className="block overflow-hidden">
-              <motion.span
-                className="block"
-                initial={{ y: '100%' }}
-                whileInView={{ y: '0%' }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              >
-                We <em className="italic text-[#b81d24]">declassify</em>
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden">
-              <motion.span
-                className="block"
-                initial={{ y: '100%' }}
-                whileInView={{ y: '0%' }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                your scan data.
-              </motion.span>
-            </span>
+          <h2 className="font-editorial text-[clamp(3.3rem,6.2vw,6rem)] leading-[0.94] tracking-[-0.025em] text-[#141413]">
+            We <em className="italic text-[#b81d24]">declassify</em>
+            <br />
+            your scan data.
           </h2>
           <p className="mt-6 max-w-[420px] font-code text-[13.5px] leading-[1.8] text-[#45423d]">
             Client details stay redacted until you are ready to reveal them.
